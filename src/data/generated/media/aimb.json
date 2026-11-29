@@ -1,11 +1,26 @@
 {
   "profile": "aimb",
-  "generatedAt": "2026-11-28T13:11:35.710Z",
+  "generatedAt": "2026-11-29T13:29:49.692Z",
   "refreshedAt": {
     "youtube": "2026-11-21T12:45:38.227Z",
-    "soundcloud": "2026-11-28T13:11:35.710Z"
+    "soundcloud": "2026-11-29T13:29:49.692Z"
   },
   "items": [
+    {
+      "id": "soundcloud:2446706271",
+      "source": "soundcloud",
+      "url": "https://soundcloud.com/aimb-project/digital-emotions?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
+      "title": "Digital Emotions",
+      "publishedAt": "2026-11-29T09:03:38.000Z",
+      "discoveredAt": "2026-11-29T13:29:49.692Z",
+      "durationSeconds": 205,
+      "thumbnail": {
+        "url": "https://i1.sndcdn.com/artworks-8t2khhcvpyUQr4GE-0C4Y5Q-large.jpg",
+        "width": null,
+        "height": null
+      },
+      "playback": "soundcloud-widget"
+    },
     {
       "id": "youtube:wuS0saJGDa8",
       "source": "youtube",
@@ -31,7 +46,7 @@
       "discoveredAt": "2026-11-21T12:45:38.227Z",
       "durationSeconds": 260,
       "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-gCCYecBNBt0Xu3E1-lLwhnA-large.jpg",
+        "url": "https://i1.sndcdn.com/artworks-LQi1J3Pe5Iyf4q6e-ZkHHZQ-large.jpg",
         "width": null,
         "height": null
       },
@@ -93,7 +108,7 @@
       "discoveredAt": "2026-11-10T12:44:28.409Z",
       "durationSeconds": 210,
       "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-D4Nuow8qtA5nAzQc-KkR5SQ-large.jpg",
+        "url": "https://i1.sndcdn.com/artworks-FzwptqVmJNRKGjiw-Fyc3EQ-large.jpg",
         "width": null,
         "height": null
       },
@@ -308,7 +323,7 @@
       "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 302,
       "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-aeeqNGNx8YBsM9dy-NDivLw-large.jpg",
+        "url": "https://i1.sndcdn.com/artworks-UAtldK2N3FRtnxci-Ljyt7g-large.jpg",
         "width": null,
         "height": null
       },
