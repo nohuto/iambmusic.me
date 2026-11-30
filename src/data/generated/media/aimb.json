@@ -1,11 +1,27 @@
 {
   "profile": "aimb",
-  "generatedAt": "2026-11-29T13:29:49.692Z",
+  "generatedAt": "2026-11-30T15:40:06.320Z",
   "refreshedAt": {
-    "youtube": "2026-11-21T12:45:38.227Z",
+    "youtube": "2026-11-30T15:40:06.320Z",
     "soundcloud": "2026-11-29T13:29:49.692Z"
   },
   "items": [
+    {
+      "id": "youtube:xYzvbno1bE0",
+      "source": "youtube",
+      "url": "https://www.youtube.com/watch?v=xYzvbno1bE0",
+      "title": "Digital Emotions",
+      "publishedAt": "2026-11-29T15:17:02.000Z",
+      "discoveredAt": "2026-11-30T15:40:06.320Z",
+      "durationSeconds": 206,
+      "thumbnail": {
+        "url": "https://i.ytimg.com/vi/xYzvbno1bE0/mqdefault.jpg",
+        "width": 320,
+        "height": 180
+      },
+      "videoId": "xYzvbno1bE0",
+      "playback": "youtube-embed"
+    },
     {
       "id": "soundcloud:2446706271",
       "source": "soundcloud",
