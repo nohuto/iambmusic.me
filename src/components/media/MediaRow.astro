@@ -1,5 +1,6 @@
 ---
 import { formatClock } from '../../lib/clock.ts';
+import { formatDate } from '../../lib/dates.ts';
 import { Image } from 'astro:assets';
 import type { Language, Profile, UiDictionary } from '../../data/types.ts';
 import type { LibraryRow, LibrarySource } from '../../lib/library.ts';
@@ -18,7 +19,6 @@ interface Props {
 }
 
 const { row, position, eager, profile, lang, ui } = Astro.props;
-const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
 
 const glyphs = {
   ...sourceIcons,
@@ -36,9 +36,7 @@ const length =
   row.durationSeconds === null || !Number.isFinite(row.durationSeconds)
     ? '-'
     : formatClock(row.durationSeconds);
-const released = row.publishedAt
-  ? dateFormat.format(new Date(row.publishedAt))
-  : '-';
+const released = row.publishedAt ? formatDate(lang, row.publishedAt) : '-';
 const watch = row.videoId ? watchUrl(row.videoId) : null;
 const thumbnailSet =
   row.thumbnail?.startsWith('https://i1.sndcdn.com/') &&
@@ -89,7 +87,6 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
       href={row.url ?? undefined}
       aria-label={ui.music.openExternal}
       target="_blank"
-      rel="noreferrer"
     >
       <span class="index" data-row-index aria-hidden="true">
         {position}
@@ -144,12 +141,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
   </button>
 
   {sourceLink ? (
-    <a
-      class="source source-link"
-      href={sourceLink}
-      target="_blank"
-      rel="noreferrer"
-    >
+    <a class="source source-link" href={sourceLink} target="_blank">
       <Icon name={glyphs[row.source]} size="1rem" />
       <span>{names[row.source]}</span>
     </a>
@@ -180,7 +172,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
           </li>
           {sourceLink && (
             <li>
-              <a href={sourceLink} target="_blank" rel="noreferrer">
+              <a href={sourceLink} target="_blank">
                 {sourceLinkLabel}
               </a>
             </li>

@@ -4,8 +4,7 @@ export type Language = (typeof languages)[number];
 export const profileIds = ['iamb', 'aimb'] as const;
 export type ProfileId = (typeof profileIds)[number];
 
-const pageIds = ['home', 'music', 'social', 'about', 'contact'] as const;
-export type PageId = (typeof pageIds)[number];
+export type PageId = 'home' | 'music' | 'social' | 'about' | 'contact';
 
 export type LocalizedText = Readonly<Record<Language, string>>;
 
@@ -22,21 +21,19 @@ interface Track<P extends ProfileId = ProfileId> {
   readonly sources: readonly AudioSource[];
 }
 
-const platformIds = [
-  'youtube',
-  'tiktok',
-  'instagram',
-  'spotify',
-  'applemusic',
-  'amazonmusic',
-  'soundcloud',
-  'beatport',
-  'traxsource',
-  'qobuz',
-  'bandlab',
-  'bandcamp',
-] as const;
-type PlatformId = (typeof platformIds)[number];
+type PlatformId =
+  | 'youtube'
+  | 'tiktok'
+  | 'instagram'
+  | 'spotify'
+  | 'applemusic'
+  | 'amazonmusic'
+  | 'soundcloud'
+  | 'beatport'
+  | 'traxsource'
+  | 'qobuz'
+  | 'bandlab'
+  | 'bandcamp';
 
 type PlatformCategory = 'listening' | 'social';
 
@@ -56,11 +53,6 @@ type PageMeta = Readonly<Record<PageId, LocalizedText>>;
 
 interface ProfileImages {
   readonly logo: ImageMetadata;
-}
-
-export interface GlanceFact {
-  readonly label: LocalizedText;
-  readonly value: LocalizedText;
 }
 
 export interface TimelineEntry {
@@ -83,6 +75,7 @@ export interface Profile<P extends ProfileId = ProfileId> {
   readonly id: P;
   readonly name: string;
   readonly shortName: string;
+  readonly tint: { readonly light: string; readonly dark: string };
   readonly meta: PageMeta;
   readonly hero: HeroContent;
   readonly images: ProfileImages;
@@ -101,6 +94,7 @@ export interface NavigationItem {
 export interface UiDictionary {
   readonly languageName: string;
   readonly navigationLabel: string;
+  readonly notFound: string;
   readonly nav: {
     readonly home: string;
     readonly music: string;
@@ -111,7 +105,6 @@ export interface UiDictionary {
   };
   readonly actions: {
     readonly discoverMusic: string;
-    readonly readStory: string;
     readonly skipToContent: string;
     readonly seeMore: string;
     readonly emailCopied: string;
@@ -122,7 +115,6 @@ export interface UiDictionary {
     readonly platforms: string;
     readonly listeningPlatforms: string;
     readonly socialPlatforms: string;
-    readonly artistPreview: string;
     readonly studio: string;
     readonly timeline: string;
     readonly inspiration: string;

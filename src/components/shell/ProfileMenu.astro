@@ -43,7 +43,7 @@ const menuId = 'profile-menu';
     <Icon name="caret-down" size="0.9rem" />
   </button>
 
-  <div class="menu" id={menuId} popover data-anchored-menu="animated">
+  <div class="menu" id={menuId} popover data-anchored-menu>
     <ul>
       {entries.map((entry) => {
         const current = entry.id === profile;

@@ -7,6 +7,11 @@ export const dictionaries: Readonly<Record<Language, UiDictionary>> = {
   en,
 };
 
+export const languageTags: Readonly<Record<Language, string>> = {
+  de: 'de',
+  en: 'en-GB',
+};
+
 export function getDictionary(language: Language): UiDictionary {
   return dictionaries[language];
 }

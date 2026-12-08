@@ -76,7 +76,7 @@ const { Content } = await render(story);
         <ul class="inspirations">
           {artist.inspirations.map((inspiration) => (
             <li>
-              <a href={inspiration.url} target="_blank" rel="noreferrer">
+              <a href={inspiration.url} target="_blank">
                 <span class="shot">
                   <Image src={inspiration.image} alt="" width={240} />
                 </span>

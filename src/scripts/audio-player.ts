@@ -69,6 +69,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   const storageKey = `iambmusic-player-${dock.dataset['profile'] ?? ''}`;
   let current: Playable = firstTrack;
+  let youtube: YouTubePlayer | null = null;
   let player: YouTubePlayer | null = null;
   let soundcloudPlayer: SoundCloudWidget | null = null;
   let remotePosition = 0;
@@ -77,7 +78,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   let localRequest = 0;
   let soundcloudStartTimer = 0;
   let starting = false;
-  let youtubeReady = false;
   let youtubeStarted = false;
   let soundcloudSource = '';
   let soundcloudReady = false;
@@ -98,6 +98,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   let order = [...sequence];
   let queueContextLocked = false;
   let manualQueue: string[] = [];
+  let listAt: string | null = null;
   let selectedId: string | null = null;
   let scrubbing = false;
 
@@ -162,10 +163,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     } else {
       artEl.innerHTML = artHtml;
       syncArtSizes();
-      new MutationObserver(syncArtSizes).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-rail'],
-      });
     }
   }
 
@@ -247,6 +244,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       sequence: queueContextLocked ? sequence : undefined,
       order,
       manualQueue,
+      listAt,
     });
   }
 
@@ -266,14 +264,11 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   function releasePlayer(): void {
     stopTicker();
     request += 1;
-    youtubeReady = false;
     youtubeStarted = false;
     starting = false;
-    if (player) {
-      player.stopVideo();
-      player.destroy();
-      player = null;
-    }
+    youtube?.destroy();
+    youtube = null;
+    player = null;
     frame?.replaceChildren();
   }
 
@@ -291,8 +286,9 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     hideStage();
   }
 
-  function clearSoundCloud(): void {
-    const resetProgress = current.kind === 'soundcloud';
+  function clearSoundCloud(
+    resetProgress = current.kind === 'soundcloud',
+  ): void {
     window.clearTimeout(soundcloudStartTimer);
     starting = false;
     soundcloudPlayer?.pause();
@@ -340,6 +336,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     clearVideo();
     clearSoundCloud();
 
+    const fresh = audio.networkState === HTMLMediaElement.NETWORK_EMPTY;
     audio.replaceChildren(
       ...track.sources.map((source) => {
         const element = document.createElement('source');
@@ -348,7 +345,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
         return element;
       }),
     );
-    audio.load();
+    if (!fresh) audio.load();
     resumeLocal = startSeconds;
     setCurrent(track, startSeconds, play);
     if (play) playLocal();
@@ -358,6 +355,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     const id = current.id;
     const request = ++localRequest;
     error?.setAttribute('hidden', '');
+    if (audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
     void audio.play().catch(() => {
       if (
         current.kind !== 'local' ||
@@ -420,11 +418,11 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       const api = await youtubeApi();
       if (token !== request) return;
 
-      player = new api.Player(iframe, {
+      youtube = new api.Player(iframe, {
         events: {
           onReady: () => {
             if (token !== request || current.kind !== 'youtube') return;
-            youtubeReady = true;
+            player = youtube;
             applyVolume();
             if (remotePosition > 0) player?.seekTo(remotePosition, true);
             if (playbackWanted) {
@@ -457,15 +455,21 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
           },
           onError: () => {
             if (token !== request || current.kind !== 'youtube') return;
-            releasePlayer();
-            failPlayback(error?.dataset['video']);
+            failVideo();
           },
         },
       });
     } catch {
       if (token !== request) return;
-      failPlayback(error?.dataset['video']);
+      failVideo();
     }
+  }
+
+  function failVideo(): void {
+    const refocus = stage?.contains(document.activeElement) ?? false;
+    clearVideo();
+    failPlayback(error?.dataset['video']);
+    if (refocus) toggle?.focus();
   }
 
   function selectSoundCloud(
@@ -663,6 +667,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       if (current.kind !== 'soundcloud') return;
       window.clearTimeout(soundcloudStartTimer);
       soundcloudSource = '';
+      soundcloudStalled = !soundcloudReady;
       failPlayback(error?.dataset['track']);
     });
   }
@@ -705,6 +710,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       bindSoundCloud(api, soundcloudPlayer);
     } catch {
       soundcloudSource = '';
+      soundcloudFrame.removeAttribute('src');
       window.clearTimeout(soundcloudStartTimer);
       if (current.kind === 'soundcloud') failPlayback(error?.dataset['track']);
     }
@@ -734,7 +740,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     starting = current.kind !== 'local';
     error?.setAttribute('hidden', '');
     if (current.kind === 'youtube') {
-      if (!player || !youtubeReady || !youtubeStarted)
+      if (!player || !youtubeStarted)
         void playVideo(current, false, remotePosition);
       else player.playVideo();
     } else if (current.kind === 'soundcloud') {
@@ -754,7 +760,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   }
 
   function rebuildOrder(): void {
-    order = playOrder(sequence, current.id, shuffled);
+    order = playOrder(sequence, listAt ?? current.id, shuffled);
     setSkipAvailable(order.length > 1);
   }
 
@@ -789,7 +795,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   }
 
   function neighbour(delta: number): string | undefined {
-    return neighbourIn(order, current.id, delta);
+    return neighbourIn(order, listAt ?? current.id, delta);
   }
 
   function setShuffle(on: boolean): void {
@@ -824,7 +830,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       else selectSoundCloud(item, 0);
       return;
     }
-    if (play && player && youtubeReady && stage?.open) {
+    if (play && player && stage?.open) {
       playbackWanted = true;
       starting = true;
       current = item;
@@ -855,6 +861,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       id = manualQueue.shift()
     ) {
       if (items.has(id)) {
+        listAt ??= current.id;
         remember();
         return id;
       }
@@ -864,8 +871,9 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   function step(delta: number): void {
     const queued = delta > 0 ? takeQueued() : undefined;
-    const target = queued ?? neighbour(delta);
+    const target = queued ?? (delta < 0 ? listAt : null) ?? neighbour(delta);
     if (target === undefined) return;
+    if (queued === undefined) listAt = null;
     selectById(target, playbackWanted);
   }
 
@@ -883,11 +891,12 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       selectById(queued, true);
       return;
     }
-    const target =
-      neighbour(1) ?? (repeatMode === 'all' ? current.id : undefined);
+    const from = listAt ?? current.id;
+    const target = neighbour(1) ?? (repeatMode === 'all' ? from : undefined);
+    listAt = null;
     if (
       target === undefined ||
-      (repeatMode === 'off' && isLastIn(order, current.id))
+      (repeatMode === 'off' && isLastIn(order, from))
     ) {
       playbackWanted = false;
       setState(false);
@@ -914,11 +923,14 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   document
     .querySelector('[data-video-collapse]')
     ?.addEventListener('click', () => {
-      if (current.kind === 'youtube') showStage(false);
+      if (current.kind !== 'youtube') return;
+      showStage(false);
+      stageToggle?.focus();
     });
 
   stageClose?.addEventListener('click', () => {
     closeVideo();
+    toggle?.focus();
   });
 
   stage?.addEventListener('close', () => {
@@ -927,6 +939,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       return;
     }
     closeVideo();
+    toggle?.focus();
   });
 
   audio.addEventListener('play', () => {
@@ -943,10 +956,16 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   audio.addEventListener('ended', () => {
     if (current.kind === 'local') advance();
   });
-  audio.addEventListener('error', () => {
-    if (current.kind !== 'local') return;
-    failPlayback(error?.dataset['track']);
-  });
+  audio.addEventListener(
+    'error',
+    (event) => {
+      if (current.kind !== 'local' || !playbackWanted) return;
+      if (event.target !== audio && event.target !== audio.lastElementChild)
+        return;
+      failPlayback(error?.dataset['track']);
+    },
+    true,
+  );
 
   audio.addEventListener('loadedmetadata', () => {
     if (current.kind !== 'local') return;
@@ -987,7 +1006,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       if (soundcloudPlayed && soundcloudSound === soundId(current)) {
         soundcloudAt = remotePosition;
         soundcloudPlayer?.seekTo(remotePosition * 1000);
-      }
+      } else soundcloudSeek = remotePosition;
     }
   });
 
@@ -1012,13 +1031,16 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     applyVolume();
   });
 
+  function overlayOpen(): boolean {
+    return document.querySelector('dialog:modal, :popover-open') !== null;
+  }
+
   function blocksPlayerShortcut(target: EventTarget | null): boolean {
-    if (document.querySelector('[data-search-dialog][open], :popover-open'))
-      return true;
+    if (overlayOpen()) return true;
     return (
       target instanceof Element &&
       target.closest(
-        'input, textarea, select, button, a, [contenteditable], [role="textbox"], [role="option"]',
+        'input, textarea, select, [contenteditable], [role="textbox"], [role="option"]',
       ) !== null
     );
   }
@@ -1067,25 +1089,30 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   });
 
   addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || overlayOpen())
+      return;
     if (current.kind !== 'youtube') return;
     if (stage?.dataset['mode'] !== 'compact') return;
     closeVideo();
   });
 
+  new MutationObserver(syncArtSizes).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-rail'],
+  });
+
   addEventListener('pagehide', () => {
     remember();
-    if (current.kind === 'youtube') {
-      remotePosition = currentTime();
-      pauseCurrent();
-    }
+    if (current.kind === 'youtube') remotePosition = currentTime();
+    if (current.kind !== 'local') pauseCurrent();
     clearVideo();
-    clearSoundCloud();
+    clearSoundCloud(false);
   });
 
   function startById(id: string): void {
     if (!items.has(id)) return;
     selectedId = id;
+    listAt = null;
     selectById(id, true);
     lockVisibleSequence(id);
   }
@@ -1107,6 +1134,9 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   const wideShell = matchMedia('(min-width: 60rem)');
   wideShell.addEventListener('change', (event) => {
     if (!event.matches) setArt(false);
+  });
+  matchMedia('(max-height: 34rem)').addEventListener('change', (event) => {
+    if (event.matches) setArt(false);
   });
 
   document.addEventListener('click', (event) => {
@@ -1192,9 +1222,15 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     manualQueue = saved.manualQueue;
   }
 
-  if (savedSequence && restored && savedSequence.includes(restored.id)) {
+  const savedListAt = saved?.listAt ?? null;
+  if (
+    savedSequence &&
+    restored &&
+    savedSequence.includes(savedListAt ?? restored.id)
+  ) {
     sequence = savedSequence;
     queueContextLocked = true;
+    listAt = savedListAt;
   }
 
   setState(false);

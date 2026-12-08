@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -19,21 +19,24 @@ function optimizeCover(bytes) {
 }
 
 async function saveCover(source, id, url) {
-  if (!url) return null;
+  if (!url || !/^[\w-]+$/.test(id)) return null;
+  const file = path.join(coverRoot, source, `${id}.jpg`);
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const bytes = await optimizeCover(
       Buffer.from(await response.arrayBuffer()),
     );
-    await mkdir(path.join(coverRoot, source), { recursive: true });
-    await writeFile(path.join(coverRoot, source, `${id}.jpg`), bytes);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(`${file}.tmp`, bytes);
+    await rename(`${file}.tmp`, file);
     return {
       url: `/media/${source}/${id}.jpg`,
       width: COVER_WIDTH,
       height: COVER_HEIGHT,
     };
   } catch (error) {
+    await rm(`${file}.tmp`, { force: true });
     console.warn(`${source} cover ${id}: ${error.message}`);
     return null;
   }

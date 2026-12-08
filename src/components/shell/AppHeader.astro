@@ -114,7 +114,7 @@ const { lang, profile, activeProfile, page, ui } = Astro.props;
     display: none;
     align-items: center;
     gap: var(--space-2);
-    min-block-size: 1.9375rem;
+    min-block-size: var(--utility-height);
     padding-inline: var(--space-3);
     border: var(--rule) solid var(--panel-rule);
     border-radius: var(--radius);
@@ -146,7 +146,7 @@ const { lang, profile, activeProfile, page, ui } = Astro.props;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.4375rem;
+    gap: var(--space-2);
     margin-inline-start: auto;
   }
 

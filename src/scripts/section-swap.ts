@@ -7,6 +7,22 @@ function isInternalSection(from: URL, to: URL): boolean {
   return a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[1] === b[1];
 }
 
+const catalogue = (doc: Document) =>
+  doc.body?.querySelector(':scope > .playback [data-playables]')?.textContent;
+
+document.addEventListener('astro:before-preparation', (event) => {
+  if (!isInternalSection(event.from, event.to)) return;
+  const load = event.loader;
+  event.loader = async () => {
+    await load();
+    if (
+      !event.defaultPrevented &&
+      catalogue(document) !== catalogue(event.newDocument)
+    )
+      event.preventDefault();
+  };
+});
+
 document.addEventListener('astro:before-swap', (event) => {
   if (!isInternalSection(event.from, event.to)) return;
   const incoming = event.newDocument;

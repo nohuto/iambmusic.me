@@ -2,6 +2,12 @@ import { eventElement } from './dom.ts';
 import { storageGet, storageSet } from './storage.ts';
 
 const root = document.documentElement;
+const unsaved = new Set<string>();
+
+function save(key: string, value: string): void {
+  if (storageSet(key, value)) unsaved.delete(key);
+  else unsaved.add(key);
+}
 
 function railToggle(): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
@@ -38,7 +44,7 @@ document.addEventListener('click', (event) => {
   const target = eventElement(event);
   if (target?.closest('[data-rail-toggle]')) {
     const collapsed = root.dataset['rail'] !== 'collapsed';
-    storageSet('iambmusic-rail', collapsed ? 'collapsed' : 'expanded');
+    save('iambmusic-rail', collapsed ? 'collapsed' : 'expanded');
     applyRail(collapsed);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document
@@ -54,10 +60,7 @@ document.addEventListener('click', (event) => {
     SourceGroup | undefined;
   if (group) {
     const expanded = root.dataset[`${group}Sources`] === 'collapsed';
-    storageSet(
-      `iambmusic-${group}-sources`,
-      expanded ? 'expanded' : 'collapsed',
-    );
+    save(`iambmusic-${group}-sources`, expanded ? 'expanded' : 'collapsed');
     applySources(group, expanded);
   }
 });
@@ -210,21 +213,24 @@ function setup(): void {
   watchHeader();
 }
 
+function stored(key: string): string | null | undefined {
+  return unsaved.has(key) ? undefined : storageGet(key);
+}
+
 function restoreRoot(): void {
-  applyRail(
-    storageGet('iambmusic-rail', root.dataset['rail'] ?? '') === 'collapsed',
-  );
+  applyRail((stored('iambmusic-rail') ?? root.dataset['rail']) === 'collapsed');
   for (const group of ['music', 'social'] as const) {
-    const saved = storageGet(
-      `iambmusic-${group}-sources`,
-      root.dataset[`${group}Sources`] ?? '',
-    );
+    const state =
+      stored(`iambmusic-${group}-sources`) ?? root.dataset[`${group}Sources`];
     root.dataset[`${group}Sources`] =
-      saved === 'collapsed' ? 'collapsed' : 'expanded';
+      state === 'collapsed' ? 'collapsed' : 'expanded';
   }
 }
 
 setup();
+addEventListener('pageshow', (event) => {
+  if (event.persisted) setup();
+});
 document.addEventListener('astro:before-swap', (event) => {
   const incoming = event.newDocument.documentElement.dataset;
   for (const key of ['rail', 'musicSources', 'socialSources']) {

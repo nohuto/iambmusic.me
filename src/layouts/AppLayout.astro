@@ -10,11 +10,12 @@ import VideoStage from '../components/media/VideoStage.astro';
 import SearchDialog from '../components/search/SearchDialog.astro';
 import PlayerDock from '../components/player/PlayerDock.astro';
 import type { Language, PageId, Profile, ProfileId } from '../data/types.ts';
-import { getDictionary } from '../i18n/index.ts';
+import { getDictionary, languageTags } from '../i18n/index.ts';
 import { inlineJson } from '../lib/inline-json.ts';
 import { ClientRouter } from 'astro:transitions';
 import { getMusicSources, getSocialSources } from '../lib/library.ts';
 import { absoluteUrl, alternateLinks, routePath } from '../lib/routes.ts';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -45,10 +46,7 @@ const touchIcon = await getImage({
   width: 180,
   format: 'png',
 });
-const themeColors = {
-  iamb: { light: '#ddd0b0', dark: '#241c07' },
-  aimb: { light: '#c8d2e2', dark: '#0d1526' },
-}[profile];
+const themeColors = activeProfile.tint;
 const locales = { de: 'de_DE', en: 'en_GB' };
 const shareImage = await getImage({
   src: activeProfile.images.logo,
@@ -72,14 +70,13 @@ const profileData =
 ---
 
 <!doctype html>
-<html lang={lang} data-profile={profile}>
+<html lang={languageTags[lang]} data-profile={profile}>
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <ThemeBootstrap />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -94,6 +91,7 @@ const profileData =
         data-dark={themeColors.dark}
       />
     ))}
+    <ThemeBootstrap />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={activeProfile.name} />
     <meta property="og:title" content={title} />
@@ -173,7 +171,7 @@ const profileData =
           ui={ui}
         />
 
-        <main id="main" class="stage" transition:animate="none">
+        <main id="main" class="stage">
           <slot />
         </main>
 

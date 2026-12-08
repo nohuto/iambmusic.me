@@ -42,15 +42,28 @@ const { ui } = Astro.props;
   }
 
   .video-stage[data-mode='compact'] {
+    --frame-room: calc(
+      100dvh - var(--footer-height) - 2 * var(--space-3) - var(--touch) -
+        var(--space-1)
+    );
     inset: auto var(--space-4) calc(var(--footer-height) + var(--space-3)) auto;
-    inline-size: min(100% - 2rem, 22.25rem);
+    inline-size: min(
+      100% - 2 * var(--space-4),
+      22.25rem,
+      var(--frame-room) * 16 / 9
+    );
     box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.8);
   }
 
   .video-stage[data-mode='expanded'] {
     inset: 0;
     margin: auto;
-    inline-size: min(100% - 2rem, 62rem);
+    inline-size: min(
+      100% - 2 * var(--space-4),
+      62rem,
+      (100dvh - 2 * (var(--touch) + var(--space-1) + var(--space-4))) * 16 / 9
+    );
+    color-scheme: dark;
   }
 
   .video-stage::backdrop {
@@ -105,7 +118,7 @@ const { ui } = Astro.props;
 
   @media (min-width: 48rem) {
     .video-stage[data-mode='compact'] {
-      inline-size: 30rem;
+      inline-size: min(30rem, var(--frame-room) * 16 / 9);
     }
   }
 </style>

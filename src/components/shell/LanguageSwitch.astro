@@ -6,7 +6,7 @@ import type {
   UiDictionary,
 } from '../../data/types.ts';
 import { languages } from '../../data/types.ts';
-import { dictionaries } from '../../i18n/index.ts';
+import { dictionaries, languageTags } from '../../i18n/index.ts';
 import { routePath } from '../../lib/routes.ts';
 import Flag from '../ui/Flag.astro';
 import Icon from '../ui/Icon.astro';
@@ -31,7 +31,7 @@ const menuId = 'language-menu';
     <Icon name="caret-down" size="0.8rem" />
   </button>
 
-  <div class="menu" id={menuId} popover data-anchored-menu="animated">
+  <div class="menu" id={menuId} popover data-anchored-menu>
     <ul>
       {languages.map((option) => {
         const current = option === lang;
@@ -39,8 +39,8 @@ const menuId = 'language-menu';
           <li>
             <a
               href={routePath(option, profile, page)}
-              lang={option}
-              hreflang={option}
+              lang={languageTags[option]}
+              hreflang={languageTags[option]}
               data-astro-reload
               aria-current={current ? 'true' : undefined}
             >

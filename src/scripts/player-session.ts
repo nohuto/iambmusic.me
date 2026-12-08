@@ -8,6 +8,7 @@ interface PlayerSession {
   readonly sequence: string[] | null;
   readonly order: string[] | null;
   readonly manualQueue: string[];
+  readonly listAt: string | null;
 }
 
 type ResolveId = (value: unknown) => string | null;
@@ -45,6 +46,7 @@ export function readSession(
             .map(resolve)
             .filter((id): id is string => id !== null)
         : [],
+      listAt: resolve(saved['listAt']),
     };
   } catch {
     return null;

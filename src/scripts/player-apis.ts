@@ -1,7 +1,6 @@
 export interface YouTubePlayer {
   playVideo(): void;
   pauseVideo(): void;
-  stopVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   loadVideoById(videoId: string): void;
   setVolume(level: number): void;
@@ -68,6 +67,8 @@ declare global {
   }
 }
 
+const SCRIPT_TIMEOUT_MS = 8000;
+
 let youtubeRequest: Promise<YouTubeApi> | null = null;
 let soundcloudRequest: Promise<SoundCloudApi> | null = null;
 
@@ -102,17 +103,20 @@ export function soundcloudApi(): Promise<SoundCloudApi> {
       return;
     }
     const script = document.createElement('script');
-    script.src = 'https://w.soundcloud.com/player/api.js';
-    script.onload = () => {
-      if (window.SC?.Widget) resolve(window.SC);
-      else {
-        script.remove();
-        reject(new Error('SoundCloud'));
-      }
-    };
-    script.onerror = () => {
+    const fail = () => {
       script.remove();
       reject(new Error('SoundCloud'));
+    };
+    const deadline = window.setTimeout(fail, SCRIPT_TIMEOUT_MS);
+    script.src = 'https://w.soundcloud.com/player/api.js';
+    script.onload = () => {
+      window.clearTimeout(deadline);
+      if (window.SC?.Widget) resolve(window.SC);
+      else fail();
+    };
+    script.onerror = () => {
+      window.clearTimeout(deadline);
+      fail();
     };
     document.head.append(script);
   }).catch((error) => {

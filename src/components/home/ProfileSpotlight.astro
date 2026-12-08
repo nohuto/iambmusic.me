@@ -60,13 +60,13 @@ const placeholder =
       <source
         media="(min-width: 60rem)"
         srcset={artworkAvif.srcSet.attribute}
-        sizes="(max-width: 80rem) 21rem, 28rem"
+        sizes="(max-width: 70rem) calc(34vw - 2.8rem), (max-width: 80rem) 21rem, 28rem"
         type="image/avif"
       />
       <source
         media="(min-width: 60rem)"
         srcset={artwork.srcSet.attribute}
-        sizes="(max-width: 80rem) 21rem, 28rem"
+        sizes="(max-width: 70rem) calc(34vw - 2.8rem), (max-width: 80rem) 21rem, 28rem"
         type="image/webp"
       />
       <img
@@ -160,6 +160,7 @@ const placeholder =
 
   .cutout :global(img) {
     filter: grayscale(1) contrast(1.05);
+    mask-image: linear-gradient(#000 72%, transparent 98%);
   }
 
   @media (min-width: 60rem) {

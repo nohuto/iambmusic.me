@@ -1,5 +1,4 @@
 ---
-import ArtistPreview from '../../../components/home/ArtistPreview.astro';
 import ProfileSpotlight from '../../../components/home/ProfileSpotlight.astro';
 import PlatformLinks from '../../../components/media/PlatformLinks.astro';
 import VideoDeck from '../../../components/media/VideoDeck.astro';
@@ -49,24 +48,5 @@ const latest = getMusicRows(profile)
     heading={ui.sections.latestVideos}
   />
 
-  <div class="home-secondary">
-    <PlatformLinks platforms={profile.platforms} ui={ui} />
-    <ArtistPreview profileId={profileId} lang={lang} ui={ui} />
-  </div>
+  <PlatformLinks platforms={profile.platforms} ui={ui} />
 </AppLayout>
-
-<style>
-  .home-secondary {
-    display: grid;
-    gap: var(--space-5);
-    align-content: start;
-    min-inline-size: 0;
-  }
-
-  @container stage (min-width: 52rem) {
-    .home-secondary {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-</style>

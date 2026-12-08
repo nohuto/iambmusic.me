@@ -4,30 +4,14 @@ import robertMiles from '../assets/profiles/iamb/inspiration/robert-miles.jpg';
 import tangerineDream from '../assets/profiles/iamb/inspiration/tangerine-dream.jpg';
 import theArtOfNoise from '../assets/profiles/iamb/inspiration/the-art-of-noise.jpg';
 import yello from '../assets/profiles/iamb/inspiration/yello.jpg';
-import type {
-  GlanceFact,
-  Inspiration,
-  StudioSetup,
-  TimelineEntry,
-} from './types.ts';
+import type { Inspiration, StudioSetup, TimelineEntry } from './types.ts';
 
 interface ArtistProfile {
-  readonly glance: readonly GlanceFact[];
   readonly studio: StudioSetup;
   readonly timeline: readonly TimelineEntry[];
   readonly inspirations: readonly Inspiration[];
 }
 export const artist: ArtistProfile = {
-  glance: [
-    {
-      label: { de: 'Rolle', en: 'Role' },
-      value: { de: 'Musiker & Produzent', en: 'Musician & producer' },
-    },
-    {
-      label: { de: 'Genre', en: 'Genre' },
-      value: { de: 'Elektronische Soundtracks', en: 'Electronic soundtracks' },
-    },
-  ],
   studio: {
     software: {
       de: 'Ich produziere in Cakewalk Sonar mit verschiedenen VSTs und mastere mit iZotope Ozone 12.',

@@ -10,12 +10,13 @@ const activeTheme = (): Theme => {
   return theme === 'dark' || theme === 'light' ? theme : systemTheme();
 };
 
+let saved = true;
+
 function restoreOverride(): void {
   document.documentElement.classList.add('has-js');
-  const theme = storageGet(
-    'theme_override',
-    document.documentElement.dataset.theme ?? '',
-  );
+  const stored = saved ? storageGet('theme_override') : undefined;
+  const theme =
+    stored === undefined ? document.documentElement.dataset.theme : stored;
   if (theme === 'dark' || theme === 'light')
     document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
@@ -57,9 +58,14 @@ document.addEventListener('click', (event) => {
   const override = next === systemTheme() ? null : next;
   if (override) document.documentElement.dataset.theme = override;
   else delete document.documentElement.dataset.theme;
-  if (override) storageSet('theme_override', override);
-  else storageRemove('theme_override');
+  saved = override
+    ? storageSet('theme_override', override)
+    : storageRemove('theme_override');
   syncControls();
+});
+
+addEventListener('pageshow', (event) => {
+  if (event.persisted) restoreOverride();
 });
 
 system.addEventListener('change', syncControls);

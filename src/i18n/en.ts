@@ -3,6 +3,7 @@ import type { UiDictionary } from '../data/types.ts';
 export const en: UiDictionary = {
   languageName: 'English',
   navigationLabel: 'Main navigation',
+  notFound: 'This page does not exist.',
   nav: {
     home: 'Home',
     music: 'Music',
@@ -13,7 +14,6 @@ export const en: UiDictionary = {
   },
   actions: {
     discoverMusic: 'Discover music',
-    readStory: 'Learn more about me',
     skipToContent: 'Skip to content',
     seeMore: 'See more',
     emailCopied: 'Email copied',
@@ -24,7 +24,6 @@ export const en: UiDictionary = {
     platforms: 'Platforms',
     listeningPlatforms: 'Where to listen',
     socialPlatforms: 'Videos & social',
-    artistPreview: 'About me',
     studio: 'My studio',
     timeline: 'Career',
     inspiration: 'Inspirations',

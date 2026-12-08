@@ -1,42 +1,39 @@
 ---
 import { readFile } from 'node:fs/promises';
 
-const supported = [
-  'house',
-  'music-notes',
-  'user-square',
-  'sun',
-  'moon',
-  'caret-down',
-  'caret-right',
-  'check',
-  'envelope-simple',
-  'sidebar-simple',
-  'play',
-  'x',
-  'arrow-square-out',
-  'arrow-right',
-  'youtube-logo',
-  'soundcloud-logo',
-  'tiktok-logo',
-  'instagram-logo',
-  'pause',
-  'skip-back',
-  'skip-forward',
-  'speaker-simple-high',
-  'speaker-simple-low',
-  'speaker-simple-x',
-  'dots-three',
-  'caret-up',
-  'magnifying-glass',
-  'share-network',
-  'shuffle',
-  'repeat',
-  'repeat-once',
-  'waveform',
-] as const;
-
-export type IconName = (typeof supported)[number];
+export type IconName =
+  | 'house'
+  | 'music-notes'
+  | 'user-square'
+  | 'sun'
+  | 'moon'
+  | 'caret-down'
+  | 'caret-right'
+  | 'check'
+  | 'envelope-simple'
+  | 'sidebar-simple'
+  | 'play'
+  | 'x'
+  | 'arrow-square-out'
+  | 'arrow-right'
+  | 'youtube-logo'
+  | 'soundcloud-logo'
+  | 'tiktok-logo'
+  | 'instagram-logo'
+  | 'pause'
+  | 'skip-back'
+  | 'skip-forward'
+  | 'speaker-simple-high'
+  | 'speaker-simple-low'
+  | 'speaker-simple-x'
+  | 'dots-three'
+  | 'caret-up'
+  | 'magnifying-glass'
+  | 'share-network'
+  | 'shuffle'
+  | 'repeat'
+  | 'repeat-once'
+  | 'waveform';
 
 interface Props {
   name: IconName;

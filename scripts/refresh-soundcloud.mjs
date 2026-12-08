@@ -45,6 +45,8 @@ export async function createSoundCloudRequest(
 
   return async function request(resource) {
     const url = new URL(resource, API_ROOT);
+    if (url.origin !== new URL(API_ROOT).origin)
+      throw new Error(`soundcloud: unexpected origin ${url.origin}`);
     let result;
     try {
       result = await fetchImpl(url, {

@@ -1,0 +1,128 @@
+---
+import { getImage } from 'astro:assets';
+import iambLogo from '../assets/profiles/iamb/logo.png';
+import AppHeader from '../components/shell/AppHeader.astro';
+import SearchDialog from '../components/search/SearchDialog.astro';
+import ThemeBootstrap from '../components/shell/ThemeBootstrap.astro';
+import type { Language } from '../data/types.ts';
+import { getDictionary, languageTags } from '../i18n/index.ts';
+import { inlineJson } from '../lib/inline-json.ts';
+import { getPlayables } from '../lib/playable.ts';
+import { resolveProfile } from '../lib/profile-context.ts';
+import { routePath } from '../lib/routes.ts';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const favicon = await getImage({
+  src: iambLogo,
+  width: 64,
+  format: 'png',
+});
+const touchIcon = await getImage({
+  src: iambLogo,
+  width: 180,
+  format: 'png',
+});
+const { profile } = resolveProfile('iamb');
+const ui = getDictionary(lang);
+---
+
+<!doctype html>
+<html lang={languageTags[lang]} data-profile="iamb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 - {profile.name}</title>
+    <meta name="description" content={ui.notFound} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" sizes="64x64" href={favicon.src} />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
+    {(['light', 'dark'] as const).map((scheme) => (
+      <meta
+        name="theme-color"
+        media={`(prefers-color-scheme: ${scheme})`}
+        content={profile.tint[scheme]}
+        data-light={profile.tint.light}
+        data-dark={profile.tint.dark}
+      />
+    ))}
+    <ThemeBootstrap />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {ui.actions.skipToContent}
+    </a>
+    <AppHeader
+      lang={lang}
+      profile="iamb"
+      activeProfile={profile}
+      page="home"
+      ui={ui}
+    />
+    <main id="main" class="missing">
+      <h1>404</h1>
+      <p>{ui.notFound}</p>
+      <p class="home">
+        <a href={routePath(lang, 'iamb', 'home')}>{ui.nav.home}</a>
+      </p>
+    </main>
+    <SearchDialog lang={lang} profile="iamb" ui={ui} />
+    <script
+      is:inline
+      type="application/json"
+      data-playables
+      set:html={inlineJson(getPlayables(profile, 'iamb'))}
+    />
+    <script>
+      import '../scripts/theme.ts';
+      import '../scripts/search.ts';
+      import '../scripts/shell.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    --rail-width: 0px;
+    background: var(--panel-ground);
+  }
+
+  .missing {
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+    min-block-size: 100dvh;
+    max-inline-size: 32rem;
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+  }
+
+  h1 {
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    color: var(--legend-quiet);
+  }
+
+  .home {
+    padding-block-start: var(--space-2);
+  }
+
+  .home a {
+    color: var(--legend);
+    font-weight: 600;
+  }
+
+  .home a:hover,
+  .home a:focus-visible {
+    color: var(--ink);
+  }
+</style>

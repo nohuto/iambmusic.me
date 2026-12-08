@@ -1,5 +1,6 @@
 import type { Language, PageId, ProfileId } from '../data/types.ts';
 import { languages, profileIds } from '../data/types.ts';
+import { languageTags } from '../i18n/index.ts';
 
 interface RouteTarget {
   readonly lang: Language;
@@ -32,7 +33,7 @@ export function profileStaticPaths() {
 export function alternateLinks(profile: ProfileId, page: PageId) {
   return [
     ...languages.map((lang) => ({
-      hreflang: lang,
+      hreflang: languageTags[lang],
       path: routePath(lang, profile, page),
     })),
     { hreflang: 'x-default', path: routePath(defaultLanguage, profile, page) },

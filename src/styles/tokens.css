@@ -5,7 +5,7 @@
   --panel-rule: light-dark(#a9aeaa, #ffffff1a);
   --legend: light-dark(#23262a, #f0f0f2);
   --legend-quiet: light-dark(#3f4346, #9898a2);
-  --legend-faint: light-dark(#4f5356, #83838d);
+  --legend-faint: light-dark(#4f5356, #8a8a94);
   --screw: light-dark(#b3b8b3, #2a2a31);
   --panel-hover: light-dark(#dfe2de, #212128);
 
@@ -20,14 +20,16 @@
   --radius-inner: 4px;
   --rule: 1px;
 
-  --step-head: 0.72rem;
-  --step-0: 0.8125rem;
-  --step-nav: 0.86rem;
-  --step-1: 0.95rem;
-  --step-2: 1rem;
-  --step-3: 1.15rem;
-  --step-lead: clamp(0.95rem, 1.2vw, 1.1rem);
-  --step-title: clamp(2.4rem, 4vw, 3.75rem);
+  --step-tiny: calc(10rem / 16);
+  --step-head: calc(12rem / 16);
+  --step-0: calc(13rem / 16);
+  --step-nav: calc(14rem / 16);
+  --step-1: calc(15rem / 16);
+  --step-2: calc(16rem / 16);
+  --step-3: calc(18rem / 16);
+  --step-lead: clamp(calc(15rem / 16), 1.2vw, calc(18rem / 16));
+  --step-h1: clamp(calc(35rem / 16), 5vw, calc(52rem / 16));
+  --step-title: clamp(calc(38rem / 16), 4vw, calc(60rem / 16));
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

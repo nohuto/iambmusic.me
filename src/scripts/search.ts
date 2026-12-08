@@ -130,7 +130,9 @@ function bind(
 
       row.append(art, name, side);
       row.addEventListener('click', () => select(entry));
-      row.addEventListener('pointermove', () => setActive(index));
+      row.addEventListener('pointermove', () => {
+        if (index !== active) setActive(index);
+      });
       results.append(row);
     }
   }
@@ -166,15 +168,7 @@ function bind(
   });
 }
 
-function visibleTrigger(): HTMLElement | null {
-  return (
-    [...document.querySelectorAll<HTMLElement>('[data-search-open]')].find(
-      (trigger) => trigger.getClientRects().length > 0,
-    ) ?? null
-  );
-}
-
-function openSearch(trigger = visibleTrigger()): void {
+function openSearch(trigger: HTMLElement | null): void {
   setup();
   const dialog = dialogNow();
   const input = inputNow();
@@ -210,7 +204,11 @@ document.addEventListener('keydown', (event) => {
   )
     return;
   event.preventDefault();
-  openSearch();
+  openSearch(
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
 });
 
 setup();

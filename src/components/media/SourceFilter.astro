@@ -72,7 +72,7 @@ const base = routePath(lang, profile, page);
   }
 
   @media (min-width: 60rem) {
-    .sources {
+    :global(html:not([data-rail='collapsed'])) .sources {
       display: none;
     }
   }

@@ -5,6 +5,7 @@ export const iambProfile: IambProfile = {
   id: 'iamb',
   name: 'IAMB Synthmusic',
   shortName: 'IAMB',
+  tint: { light: '#ddd0b0', dark: '#241c07' },
   meta: {
     home: {
       de: 'Meine Welt aus cinematischem Synthwave und atmosphärischen Produktionen. Jetzt reinhören.',

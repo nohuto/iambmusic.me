@@ -5,6 +5,7 @@ export const aimbProfile: AimbProfile = {
   id: 'aimb',
   name: 'AiMB Project',
   shortName: 'AiMB',
+  tint: { light: '#c8d2e2', dark: '#0d1526' },
   meta: {
     home: {
       de: 'Cinematische elektronische Musik, produziert in Zusammenarbeit mit KI.',

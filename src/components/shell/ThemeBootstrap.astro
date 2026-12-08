@@ -2,7 +2,10 @@
   document.documentElement.classList.add('has-js');
   try {
     const theme = localStorage.getItem('theme_override');
-    if (theme === 'dark' || theme === 'light')
+    if (theme === 'dark' || theme === 'light') {
       document.documentElement.dataset.theme = theme;
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+        meta.content = meta.dataset[theme] ?? meta.content;
+    }
   } catch {}
 </script>
