@@ -3,3 +3,4 @@
 /.astro/
 /public/
 /src/data/generated/
+*.md
