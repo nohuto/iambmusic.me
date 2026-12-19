@@ -144,6 +144,14 @@ function validateChannels(channels) {
   return channels;
 }
 
+function youtubeItems(resource, data) {
+  assert(
+    Array.isArray(data?.items) && data.items.every(isPlainObject),
+    `youtube ${resource}: invalid items`,
+  );
+  return data.items;
+}
+
 async function resolveUploadsPlaylist(channel, request) {
   const selector = channel.channelId
     ? { id: channel.channelId }
@@ -152,7 +160,7 @@ async function resolveUploadsPlaylist(channel, request) {
     part: 'contentDetails',
     ...selector,
   });
-  const items = Array.isArray(data?.items) ? data.items : [];
+  const items = youtubeItems('channels', data);
   const uploads = items[0]?.contentDetails?.relatedPlaylists?.uploads;
   if (typeof uploads !== 'string' || uploads.length === 0) {
     throw new Error('youtube channels: uploads playlist could not be resolved');
@@ -162,6 +170,7 @@ async function resolveUploadsPlaylist(channel, request) {
 
 async function fetchCandidates(playlistId, request) {
   const items = [];
+  const tokens = new Set();
   let pageToken;
   do {
     const params = {
@@ -171,10 +180,17 @@ async function fetchCandidates(playlistId, request) {
     };
     if (pageToken) params.pageToken = pageToken;
     const data = await request('playlistItems', params);
-    const page = Array.isArray(data?.items) ? data.items : [];
-    items.push(...page);
-    pageToken =
-      typeof data?.nextPageToken === 'string' ? data.nextPageToken : undefined;
+    items.push(...youtubeItems('playlistItems', data));
+    pageToken = data.nextPageToken;
+    if (pageToken != null) {
+      assert(
+        typeof pageToken === 'string' &&
+          pageToken.trim() &&
+          !tokens.has(pageToken),
+        'youtube playlistItems: invalid or repeated page token',
+      );
+      tokens.add(pageToken);
+    }
   } while (pageToken);
 
   if (items.length === 0)
@@ -201,8 +217,13 @@ async function fetchVideoDetails(videoIds, request) {
       part: 'status,contentDetails',
       id: batch.join(','),
     });
-    for (const item of Array.isArray(data?.items) ? data.items : []) {
-      if (typeof item?.id !== 'string') continue;
+    for (const item of youtubeItems('videos', data)) {
+      assert(
+        typeof item.id === 'string' &&
+          batch.includes(item.id) &&
+          isPlainObject(item.status),
+        'youtube videos: invalid video details',
+      );
       const status = item.status;
       details.set(item.id, {
         private: status?.privacyStatus === 'private',
@@ -245,9 +266,13 @@ function normalizeCandidates(items) {
     const thumbnail = pickThumbnail(snippet?.thumbnails);
     const title = snippet?.title;
 
-    if (typeof videoId !== 'string' || !VIDEO_ID_PATTERN.test(videoId))
-      continue;
-    if (typeof title !== 'string' || title.trim().length === 0) continue;
+    assert(
+      typeof videoId === 'string' &&
+        VIDEO_ID_PATTERN.test(videoId) &&
+        typeof title === 'string' &&
+        title.trim(),
+      'youtube playlistItems: invalid video',
+    );
     if (publishedAt === null || thumbnail === null) continue;
 
     normalized.push({ videoId, title, publishedAt, thumbnail });

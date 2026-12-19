@@ -10,12 +10,9 @@ function renumber(panel: HTMLElement): void {
   let visible = 0;
   for (const item of items(panel)) {
     const cell = item.querySelector<HTMLElement>('[data-row-index]');
-    if (item.hidden) {
-      if (cell) cell.textContent = '';
-      continue;
-    }
-    visible += 1;
-    if (cell) cell.textContent = String(visible);
+    if (!item.hidden) visible += 1;
+    const index = item.hidden ? '' : String(visible);
+    if (cell && cell.textContent !== index) cell.textContent = index;
   }
 }
 
@@ -25,12 +22,13 @@ function sort(panel: HTMLElement, column: string, direction: Direction): void {
     numeric: true,
     sensitivity: 'base',
   });
-  const list = items(panel)[0]?.parentElement;
+  const rows = items(panel);
+  const list = rows[0]?.parentElement;
   if (!list) return;
 
   const order = (item: HTMLElement) => Number(item.dataset['sortOrder'] ?? 0);
 
-  const sorted = items(panel).sort((a, b) => {
+  const sorted = rows.sort((a, b) => {
     if (column === 'title') {
       const result = collator.compare(
         a.dataset['sortTitle'] ?? '',
@@ -51,7 +49,6 @@ function sort(panel: HTMLElement, column: string, direction: Direction): void {
   });
 
   list.append(...sorted);
-  renumber(panel);
 }
 
 function mark(
@@ -99,10 +96,8 @@ document.addEventListener('click', (event) => {
   document.dispatchEvent(new CustomEvent('iamb:rows-changed'));
 });
 
-function restore(): void {
-  const match = /^(title|released)-(asc|desc)$/.exec(
-    new URLSearchParams(location.search).get('sort') ?? '',
-  );
+export function restoreSort(value: string | null): void {
+  const match = /^(title|released)-(asc|desc)$/.exec(value ?? '');
   if (!match) return;
   const [, column = '', direction = 'asc'] = match;
   for (const panel of document.querySelectorAll<HTMLElement>(
@@ -113,18 +108,9 @@ function restore(): void {
     mark(panel, button, direction as Direction);
     sort(panel, column, direction as Direction);
   }
-  document.dispatchEvent(new CustomEvent('iamb:rows-changed'));
 }
 
-function setup(): void {
+document.addEventListener('iamb:rows-changed', () => {
   for (const panel of document.querySelectorAll<HTMLElement>('[data-sortable]'))
     renumber(panel);
-}
-
-document.addEventListener('iamb:rows-changed', setup);
-restore();
-setup();
-document.addEventListener('astro:page-load', () => {
-  restore();
-  setup();
 });

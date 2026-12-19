@@ -1,4 +1,5 @@
 import { eventElement } from './dom.ts';
+import { restoreSort } from './media-sort.ts';
 
 const FOCUS_HIGHLIGHT_MS = 3500;
 
@@ -12,7 +13,7 @@ function apply(requested: string): void {
   const empty = document.querySelector<HTMLElement>('[data-media-empty]');
   const links = [
     ...document.querySelectorAll<HTMLAnchorElement>('[data-source-link]'),
-  ];
+  ].filter((link) => link.pathname === location.pathname);
   const source = links.some((link) => link.dataset['sourceLink'] === requested)
     ? requested
     : '';
@@ -82,15 +83,16 @@ function focusRow(id: string): void {
 }
 
 function applyFromUrl(): void {
-  if (!document.querySelector('[data-media-surface]')) return;
-  apply(new URLSearchParams(location.search).get('source') ?? '');
+  if (!document.querySelector('[data-sortable]')) return;
+  const params = new URLSearchParams(location.search);
+  restoreSort(params.get('sort'));
+  if (document.querySelector('[data-media-surface]'))
+    apply(params.get('source') ?? '');
+  else document.dispatchEvent(new CustomEvent('iamb:rows-changed'));
 }
 
-function setup(): void {
-  if (!document.querySelector('[data-media-surface]')) return;
-  const params = new URLSearchParams(location.search);
-  apply(params.get('source') ?? '');
-  const focus = params.get('focus');
+function focusFromUrl(): void {
+  const focus = new URLSearchParams(location.search).get('focus');
   if (focus) focusRow(focus);
 }
 
@@ -117,7 +119,7 @@ document.addEventListener(
       return;
     const link =
       eventElement(event)?.closest<HTMLAnchorElement>('[data-source-link]');
-    if (!link || new URL(link.href).pathname !== location.pathname) return;
+    if (!link || link.pathname !== location.pathname) return;
     event.preventDefault();
     const source = link.dataset['sourceLink'] ?? '';
     const url = new URL(link.href);
@@ -129,5 +131,5 @@ document.addEventListener(
   { capture: true },
 );
 
-setup();
-document.addEventListener('astro:page-load', setup);
+applyFromUrl();
+document.addEventListener('astro:page-load', focusFromUrl);

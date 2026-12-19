@@ -72,12 +72,12 @@ function normalizeSoundCloudTracks(tracks) {
     const artwork = track?.artwork_url ?? track?.user?.avatar_url;
     if (
       !match ||
-      typeof track?.title !== 'string' ||
-      track.title.trim().length === 0
+      typeof track.title !== 'string' ||
+      !track.title.trim() ||
+      typeof track.permalink_url !== 'string' ||
+      publishedAt === null
     )
-      continue;
-    if (typeof track?.permalink_url !== 'string' || publishedAt === null)
-      continue;
+      throw new Error('soundcloud tracks: invalid track');
 
     const playable =
       track.access === 'playable' &&
@@ -125,16 +125,18 @@ export async function fetchSoundCloud(profileUrl, request, fetchImpl = fetch) {
   }
 
   const tracks = [];
+  const visited = new Set();
   let next = `/users/${encodeURIComponent(profile.urn)}/tracks?access=playable&limit=200&linked_partitioning=true`;
-  while (next) {
+  while (next != null) {
+    if (typeof next !== 'string' || !next.trim() || visited.has(next))
+      throw new Error('soundcloud tracks: invalid or repeated page link');
+    visited.add(next);
     const page = await request(next);
-    const collection = Array.isArray(page?.collection)
-      ? page.collection
-      : Array.isArray(page)
-        ? page
-        : [];
+    const collection = Array.isArray(page) ? page : page?.collection;
+    if (!Array.isArray(collection))
+      throw new Error('soundcloud tracks: invalid collection');
     tracks.push(...collection);
-    next = typeof page?.next_href === 'string' ? page.next_href : '';
+    next = page.next_href;
   }
   const items = normalizeSoundCloudTracks(tracks);
   if (await widgetResolves(profileUrl, fetchImpl)) return items;

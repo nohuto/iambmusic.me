@@ -30,8 +30,7 @@ const names: Record<LibrarySource, string> = {
   local: ui.music.local,
 };
 
-const isLocal = row.source === 'local';
-const playable = isLocal || row.playable;
+const { playable } = row;
 const length =
   row.durationSeconds === null || !Number.isFinite(row.durationSeconds)
     ? '-'
@@ -43,13 +42,7 @@ const thumbnailSet =
   row.thumbnail.endsWith('-large.jpg')
     ? `${row.thumbnail} 1x, ${row.thumbnail.replace('-large.', '-t200x200.')} 2x`
     : undefined;
-const sourceLink = isLocal ? null : row.source === 'youtube' ? watch : row.url;
-const sourceLinkLabel =
-  row.source === 'youtube'
-    ? ui.music.openYouTube
-    : row.source === 'soundcloud'
-      ? ui.music.openSoundCloud
-      : ui.music.openExternal;
+const sourceLink = row.source === 'youtube' ? watch : row.url;
 const share = `${new URL(routePath(lang, profile.id, 'music'), Astro.site ?? 'https://iambmusic.me').href}?focus=${encodeURIComponent(row.id)}`;
 const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
 ---
@@ -102,6 +95,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     type="button"
     data-row-select={row.id}
     aria-label={row.title}
+    aria-pressed="false"
   >
     <span class="lead">
       <span class="shot">
@@ -173,7 +167,9 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
           {sourceLink && (
             <li>
               <a href={sourceLink} target="_blank">
-                {sourceLinkLabel}
+                {row.source === 'youtube'
+                  ? ui.music.openYouTube
+                  : ui.music.openSoundCloud}
               </a>
             </li>
           )}

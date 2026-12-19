@@ -138,8 +138,10 @@ function bind(
   }
 
   form?.addEventListener('submit', (event) => event.preventDefault());
+  form?.addEventListener('reset', () => render(''));
   input.addEventListener('input', () => render(input.value));
   input.addEventListener('keydown', (event) => {
+    if (!dialog.open) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       if (matches.length === 0) return;
       event.preventDefault();
@@ -157,11 +159,10 @@ function bind(
     close();
   });
   dialog.addEventListener('close', () => {
-    matches = [];
-    active = -1;
-    input.removeAttribute('aria-activedescendant');
-    input.setAttribute('aria-expanded', 'false');
+    if (dialog.open || !dialog.isConnected) return;
+    form?.reset();
     invoker?.focus();
+    invoker = null;
   });
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) close();
@@ -172,15 +173,13 @@ function openSearch(trigger: HTMLElement | null): void {
   setup();
   const dialog = dialogNow();
   const input = inputNow();
-  const results = resultsNow();
-  if (!dialog || !input || !results) return;
+  if (!dialog || !input) return;
 
-  invoker = trigger;
-  if (!dialog.open) dialog.showModal();
-  input.value = '';
-  input.setAttribute('aria-expanded', 'false');
-  input.removeAttribute('aria-activedescendant');
-  results.replaceChildren();
+  input.form?.reset();
+  if (!dialog.open) {
+    invoker = trigger;
+    dialog.showModal();
+  }
   input.focus();
 }
 

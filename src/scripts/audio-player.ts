@@ -94,8 +94,9 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   let switching = false;
   let shuffled = false;
   let repeatMode: RepeatMode = 'off';
-  let sequence = playables.map((item) => item.id);
-  let order = [...sequence];
+  let sequence = visibleSequence();
+  if (!sequence.length) sequence = playables.map((item) => item.id);
+  let order: string[];
   let queueContextLocked = false;
   let manualQueue: string[] = [];
   let listAt: string | null = null;
@@ -190,7 +191,11 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       const id = row.dataset['rowId'];
       const active = id === playingId;
       row.dataset['rowState'] = active ? 'playing' : 'paused';
-      row.toggleAttribute('data-row-selected', id === selectedId);
+      const selected = id === selectedId;
+      row.toggleAttribute('data-row-selected', selected);
+      row
+        .querySelector('[data-row-select]')
+        ?.setAttribute('aria-pressed', String(selected));
       const button = row.querySelector<HTMLButtonElement>('[data-row-play]');
       const label = active ? button?.dataset['pause'] : button?.dataset['play'];
       if (label) button?.setAttribute('aria-label', label);
@@ -798,21 +803,13 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     return neighbourIn(order, listAt ?? current.id, delta);
   }
 
-  function setShuffle(on: boolean): void {
-    shuffled = on;
-    rebuildOrder();
-    shuffle?.setAttribute('aria-pressed', String(on));
-    const label = on ? shuffle?.dataset['on'] : shuffle?.dataset['off'];
-    if (label) shuffle?.setAttribute('aria-label', label);
-    remember();
-  }
-
-  function setRepeat(mode: RepeatMode): void {
-    repeatMode = mode;
-    repeat?.setAttribute('data-repeat', mode);
-    const label = repeat?.dataset[mode];
-    if (label) repeat?.setAttribute('aria-label', label);
-    remember();
+  function syncModes(): void {
+    shuffle?.setAttribute('aria-pressed', String(shuffled));
+    const shuffleLabel = shuffle?.dataset[shuffled ? 'on' : 'off'];
+    if (shuffleLabel) shuffle?.setAttribute('aria-label', shuffleLabel);
+    repeat?.setAttribute('data-repeat', repeatMode);
+    const repeatLabel = repeat?.dataset[repeatMode];
+    if (repeatLabel) repeat?.setAttribute('aria-label', repeatLabel);
   }
 
   function selectById(id: string, play: boolean): void {
@@ -908,11 +905,17 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   previous?.addEventListener('click', () => step(-1));
   next?.addEventListener('click', () => step(1));
 
-  shuffle?.addEventListener('click', () => setShuffle(!shuffled));
+  shuffle?.addEventListener('click', () => {
+    shuffled = !shuffled;
+    rebuildOrder();
+    syncModes();
+    remember();
+  });
   repeat?.addEventListener('click', () => {
-    setRepeat(
-      repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off',
-    );
+    repeatMode =
+      repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+    syncModes();
+    remember();
   });
 
   stageToggle?.addEventListener('click', () => {
@@ -1233,40 +1236,30 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     listAt = savedListAt;
   }
 
-  setState(false);
-  applyVolume();
-  syncSequence();
-
-  if (restored?.kind === 'youtube') {
-    selectVideo(restored, savedTime);
-  } else if (restored?.kind === 'soundcloud') {
-    selectSoundCloud(restored, savedTime);
-  } else {
-    loadTrack(
-      restored?.kind === 'local' ? restored : firstTrack,
-      false,
-      savedTime,
-    );
-  }
-
-  setShuffle(shuffled);
-  setRepeat(repeatMode);
-
+  current = restored ?? firstTrack;
   if (
     shuffled &&
     savedOrder?.length === sequence.length &&
     savedOrder.every((id) => sequence.includes(id))
   ) {
-    order = [...savedOrder];
+    order = savedOrder;
     setSkipAvailable(order.length > 1);
-    remember();
+  } else {
+    rebuildOrder();
+  }
+
+  applyVolume();
+  syncModes();
+  if (current.kind === 'youtube') {
+    selectVideo(current, savedTime);
+  } else if (current.kind === 'soundcloud') {
+    selectSoundCloud(current, savedTime);
+  } else {
+    loadTrack(current, false, savedTime);
   }
 
   document.addEventListener('iamb:rows-changed', syncSequence);
-  document.addEventListener('astro:page-load', () => {
-    syncSequence();
-    syncRows();
-  });
+  document.addEventListener('astro:after-swap', syncRows);
 }
 
 const playerDock = document.querySelector<HTMLElement>('[data-player]');
