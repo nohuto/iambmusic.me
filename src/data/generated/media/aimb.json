@@ -1,11 +1,27 @@
 {
   "profile": "aimb",
-  "generatedAt": "2026-12-13T19:12:42.731Z",
+  "generatedAt": "2026-12-19T10:07:57.105Z",
   "refreshedAt": {
-    "youtube": "2026-11-30T15:40:06.320Z",
+    "youtube": "2026-12-19T10:07:57.105Z",
     "soundcloud": "2026-12-13T19:12:42.731Z"
   },
   "items": [
+    {
+      "id": "youtube:7yyMafPd1jg",
+      "source": "youtube",
+      "url": "https://www.youtube.com/watch?v=7yyMafPd1jg",
+      "title": "This Feeling",
+      "publishedAt": "2026-12-18T14:00:32.000Z",
+      "discoveredAt": "2026-12-19T10:07:57.105Z",
+      "durationSeconds": 254,
+      "thumbnail": {
+        "url": "https://i.ytimg.com/vi/7yyMafPd1jg/mqdefault.jpg",
+        "width": 320,
+        "height": 180
+      },
+      "videoId": "7yyMafPd1jg",
+      "playback": "youtube-embed"
+    },
     {
       "id": "soundcloud:2455967175",
       "source": "soundcloud",
