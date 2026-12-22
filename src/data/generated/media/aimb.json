@@ -1,11 +1,26 @@
 {
   "profile": "aimb",
-  "generatedAt": "2026-12-19T10:07:57.105Z",
+  "generatedAt": "2026-12-22T11:44:37.893Z",
   "refreshedAt": {
     "youtube": "2026-12-19T10:07:57.105Z",
-    "soundcloud": "2026-12-13T19:12:42.731Z"
+    "soundcloud": "2026-12-22T11:44:37.893Z"
   },
   "items": [
+    {
+      "id": "soundcloud:2461723137",
+      "source": "soundcloud",
+      "url": "https://soundcloud.com/aimb-project/wintertide?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
+      "title": "Wintertide",
+      "publishedAt": "2026-12-21T22:23:07.000Z",
+      "discoveredAt": "2026-12-22T11:44:37.893Z",
+      "durationSeconds": 207,
+      "thumbnail": {
+        "url": "https://i1.sndcdn.com/artworks-eL3yzGbiF8ysJwVO-zTuMtg-large.jpg",
+        "width": null,
+        "height": null
+      },
+      "playback": "soundcloud-widget"
+    },
     {
       "id": "youtube:7yyMafPd1jg",
       "source": "youtube",
@@ -59,7 +74,7 @@
       "title": "A Beautiful Day",
       "publishedAt": "2026-12-06T19:56:26.000Z",
       "discoveredAt": "2026-12-07T15:37:58.729Z",
-      "durationSeconds": 182,
+      "durationSeconds": 195,
       "thumbnail": {
         "url": "https://i1.sndcdn.com/artworks-mPZ3EMEdAFHhEzC8-blobHw-large.jpg",
         "width": null,
