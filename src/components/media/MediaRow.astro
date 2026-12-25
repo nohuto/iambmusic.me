@@ -53,9 +53,9 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
       class="transport icon-action"
       type="button"
       data-row-play={row.id}
-      data-play={ui.player.play}
-      data-pause={ui.player.pause}
-      aria-label={ui.player.play}
+      data-play={`${ui.player.play}: ${row.title}`}
+      data-pause={`${ui.player.pause}: ${row.title}`}
+      aria-label={`${ui.player.play}: ${row.title}`}
     >
       <span class="index" aria-hidden="true" />
       <span data-row-icon="play">
@@ -72,7 +72,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     <a
       class="transport icon-action"
       href={row.url ?? undefined}
-      aria-label={ui.music.openExternal}
+      aria-label={`${ui.music.openExternal}: ${row.title}`}
       target="_blank"
     >
       <span class="index" aria-hidden="true" />
@@ -139,7 +139,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
         class="dots icon-action"
         type="button"
         popovertarget={menuId}
-        aria-label={ui.music.rowMenu}
+        aria-label={`${ui.music.rowMenu}: ${row.title}`}
       >
         <Icon name="dots-three" weight="bold" size="1.05rem" />
       </button>
@@ -184,10 +184,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     place-items: center;
     inline-size: 1.75rem;
     block-size: 1.75rem;
-    border: 0;
-    background: none;
     color: var(--legend-quiet);
-    cursor: pointer;
   }
 
   .transport {
@@ -203,11 +200,8 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     gap: var(--space-3);
     min-inline-size: 0;
     padding-block: var(--space-2);
-    border: 0;
-    background: none;
     color: inherit;
     text-align: start;
-    cursor: pointer;
   }
 
   .media-row:hover {
@@ -315,13 +309,10 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     inline-size: 100%;
     min-block-size: 2rem;
     padding-inline: var(--space-3);
-    border: 0;
-    background: none;
     color: var(--legend);
     font-size: var(--step-nav);
     text-align: start;
     text-decoration: none;
-    cursor: pointer;
   }
 
   .row-menu :is(a, button):hover,

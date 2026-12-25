@@ -984,9 +984,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       eventElement(event)?.closest('input')
     )
       return;
-    const command = event.ctrlKey || event.metaKey;
-
-    if (command && !event.altKey && !event.shiftKey) {
+    if (event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         if (!event.repeat) step(event.key === 'ArrowLeft' ? -1 : 1);

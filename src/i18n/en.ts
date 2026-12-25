@@ -40,6 +40,7 @@ export const en: UiDictionary = {
       released: 'Released',
       length: 'Length',
     },
+    noScript: 'Playback needs JavaScript.',
     openExternal: 'Open post',
     filterLabel: 'Filter by source',
     local: 'Local',

@@ -64,6 +64,9 @@ document.addEventListener('click', (event) => {
 addEventListener('pageshow', (event) => {
   if (event.persisted) restoreOverride();
 });
+addEventListener('storage', (event) => {
+  if (!event.key || event.key === 'theme_override') restoreOverride();
+});
 
 system.addEventListener('change', syncControls);
 document.addEventListener('astro:before-swap', (event) => {

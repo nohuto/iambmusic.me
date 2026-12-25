@@ -10,7 +10,6 @@ html {
   scroll-padding-bottom: var(--footer-height);
   overflow-anchor: none;
   -webkit-text-size-adjust: 100%;
-  accent-color: var(--ink);
   color-scheme: light dark;
 }
 
@@ -97,6 +96,12 @@ a:hover {
 
 :where(button, input, select) {
   font: inherit;
+}
+
+:where(button) {
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .skip-link {
@@ -228,7 +233,6 @@ html[data-theme='dark'] .theme-control .thumb {
   background: var(--panel-plate);
   color: var(--legend);
   font-weight: 600;
-  cursor: pointer;
 }
 
 :where(.header-menu) .trigger:hover {
@@ -319,9 +323,14 @@ html[data-theme='dark'] .theme-control .thumb {
     color 140ms ease;
 }
 
-.icon-action:hover,
 .icon-action:focus-visible {
   filter: brightness(1.25);
+}
+
+@media (hover: hover) {
+  .icon-action:hover {
+    filter: brightness(1.25);
+  }
 }
 
 .icon-action:active {
@@ -355,18 +364,14 @@ html[data-theme='dark'] .theme-control .thumb {
 }
 
 .media-head .sort {
-  appearance: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   justify-self: start;
   padding: 0;
-  border: 0;
-  background: none;
   color: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
-  cursor: pointer;
 }
 
 .media-head .sort:hover,
@@ -520,6 +525,12 @@ html[data-theme='dark'] .theme-control .thumb {
   }
 }
 
+@media print {
+  .stage {
+    padding-block-end: 0;
+  }
+}
+
 html[data-music-sources='collapsed'] #music-sources,
 html[data-social-sources='collapsed'] #social-sources {
   display: none;
@@ -591,11 +602,19 @@ html[data-social-sources='collapsed'] #social-sources {
   }
 }
 
-html:has([data-video-dialog]:modal, .row-menu:popover-open) {
+html:has(
+  [data-search-dialog][open],
+  [data-video-dialog]:modal,
+  .row-menu:popover-open
+) {
   overflow: hidden;
 }
 
-html[data-scrollable]:has([data-video-dialog]:modal, .row-menu:popover-open) {
+html[data-scrollable]:has(
+    [data-search-dialog][open],
+    [data-video-dialog]:modal,
+    .row-menu:popover-open
+  ) {
   scrollbar-gutter: stable;
 }
 
@@ -615,6 +634,9 @@ html[data-scrollable]:has([data-video-dialog]:modal, .row-menu:popover-open) {
     [data-source-link],
     .app-header .mark,
     .search-icon,
+    [data-search-close],
+    [data-email],
+    .discover,
     .trigger,
     .theme-control,
     [data-player-shuffle],
@@ -638,9 +660,6 @@ html[data-scrollable]:has([data-video-dialog]:modal, .row-menu:popover-open) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    transition: none !important;
   }
 }

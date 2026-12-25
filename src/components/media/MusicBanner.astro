@@ -40,6 +40,11 @@ for (const source of sources)
       <span data-lead-note>{ui.music.soundcloudNote}</span>
     )}
   </p>
+  {rows.some((row) => row.playable) && (
+    <noscript>
+      <p>{ui.music.noScript}</p>
+    </noscript>
+  )}
   <p
     class="facts"
     aria-live="polite"

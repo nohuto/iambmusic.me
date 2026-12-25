@@ -94,7 +94,6 @@ const musicPath = routePath(lang, profile.id, 'music');
   input::-webkit-search-decoration,
   input::-webkit-search-cancel-button,
   input::-webkit-search-results-button {
-    -webkit-appearance: none;
     appearance: none;
   }
 
@@ -103,11 +102,8 @@ const musicPath = routePath(lang, profile.id, 'music');
     place-items: center;
     inline-size: 2rem;
     block-size: 2rem;
-    border: 0;
     border-radius: var(--radius-inner);
-    background: none;
     color: var(--legend-faint);
-    cursor: pointer;
   }
 
   .bar button:hover {
@@ -136,6 +132,13 @@ const musicPath = routePath(lang, profile.id, 'music');
   .results :global([role='option']:hover),
   .results :global([role='option'][aria-selected='true']) {
     background: var(--panel-hover);
+  }
+
+  @media (forced-colors: active) {
+    .results :global([role='option'][aria-selected='true']) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   .results :global(.empty) {

@@ -42,7 +42,7 @@ const { lang, profile, page, ui } = Astro.props;
     background: inherit;
   }
 
-  @media (min-width: 60rem) {
+  @media print, (min-width: 60rem) {
     .bottom {
       display: none;
     }

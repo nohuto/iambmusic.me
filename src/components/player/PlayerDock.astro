@@ -96,7 +96,7 @@ const first = profile.tracks[0];
           type="button"
           data-player-previous
           aria-label={ui.player.previous}
-          aria-keyshortcuts="Control+ArrowLeft Meta+ArrowLeft"
+          aria-keyshortcuts="Control+ArrowLeft"
         >
           <Icon name="skip-back" weight="fill" size="1.05rem" />
         </button>
@@ -121,7 +121,7 @@ const first = profile.tracks[0];
           type="button"
           data-player-next
           aria-label={ui.player.next}
-          aria-keyshortcuts="Control+ArrowRight Meta+ArrowRight"
+          aria-keyshortcuts="Control+ArrowRight"
         >
           <Icon name="skip-forward" weight="fill" size="1.05rem" />
         </button>
@@ -200,7 +200,7 @@ const first = profile.tracks[0];
           step="0.01"
           data-player-volume
           aria-label={ui.player.volume}
-          aria-keyshortcuts="Control+ArrowUp Control+ArrowDown Meta+ArrowUp Meta+ArrowDown"
+          aria-keyshortcuts="Control+ArrowUp Control+ArrowDown"
         />
       </div>
     </div>
@@ -387,11 +387,8 @@ const first = profile.tracks[0];
     place-items: center;
     inline-size: var(--touch);
     block-size: var(--touch);
-    border: 0;
     border-radius: var(--radius-inner);
-    background: none;
     color: var(--legend);
-    cursor: pointer;
   }
 
   .play {
@@ -414,6 +411,11 @@ const first = profile.tracks[0];
   [data-player-shuffle][aria-pressed='true'],
   [data-player-repeat]:not([data-repeat='off']) {
     color: var(--ink);
+
+    @media (forced-colors: active) {
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   [data-repeat-icon] {
@@ -594,6 +596,12 @@ const first = profile.tracks[0];
     .dock {
       min-block-size: var(--footer-height);
       padding-block-end: calc(var(--space-2) + var(--safe-bottom));
+    }
+  }
+
+  @media print {
+    .dock {
+      display: none;
     }
   }
 

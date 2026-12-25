@@ -116,7 +116,7 @@ function bind(
   form?.addEventListener('reset', () => render(''));
   input.addEventListener('input', () => render(input.value));
   input.addEventListener('keydown', (event) => {
-    if (!dialog.open) return;
+    if (!dialog.open || event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       if (matches.length === 0) return;
       event.preventDefault();
@@ -129,7 +129,7 @@ function bind(
     }
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || event.isComposing) return;
     event.preventDefault();
     dialog.close();
   });
@@ -139,9 +139,11 @@ function bind(
     invoker?.focus();
     invoker = null;
   });
+  let pressed: EventTarget | null = null;
+  dialog.addEventListener('pointerdown', ({ target }) => (pressed = target));
   dialog.addEventListener('click', (event) => {
     if (
-      event.target === dialog ||
+      (event.target === dialog && pressed === dialog) ||
       eventElement(event)?.closest('[data-search-close]')
     )
       dialog.close();
@@ -177,7 +179,12 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey))
+  if (
+    event.key.toLowerCase() !== 'k' ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.shiftKey ||
+    event.altKey
+  )
     return;
   event.preventDefault();
   openSearch(

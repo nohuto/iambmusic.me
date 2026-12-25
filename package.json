@@ -17,11 +17,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "knip": {
-    "ignoreDependencies": [
-      "@phosphor-icons/core"
-    ]
-  },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",

@@ -38,6 +38,7 @@ export const de = {
       released: 'Veröffentlicht',
       length: 'Länge',
     },
+    noScript: 'Zum Abspielen wird JavaScript benötigt.',
     openExternal: 'Beitrag öffnen',
     filterLabel: 'Quelle filtern',
     local: 'Lokal',

@@ -53,16 +53,18 @@ const ui = getDictionary(lang);
     display: inline-block;
     min-block-size: 1lh;
     padding: 0;
-    border: 0;
-    background: none;
     color: var(--legend);
     font-size: var(--step-3);
     font-weight: 600;
     text-align: start;
     overflow-wrap: anywhere;
-    cursor: pointer;
     -webkit-user-select: text;
     user-select: text;
+    isolation: isolate;
+  }
+
+  .address button::before {
+    z-index: -1;
   }
 
   .address button:hover,

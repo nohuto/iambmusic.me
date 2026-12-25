@@ -113,7 +113,6 @@ const { lang, profile, page, ui } = Astro.props;
     background: var(--panel-plate);
     color: var(--legend-faint);
     font-size: var(--step-nav);
-    cursor: pointer;
   }
 
   .search-field:hover {
@@ -126,11 +125,8 @@ const { lang, profile, page, ui } = Astro.props;
     place-items: center;
     inline-size: 2rem;
     block-size: 2rem;
-    border: 0;
     border-radius: var(--radius);
-    background: none;
     color: var(--legend-quiet);
-    cursor: pointer;
   }
 
   .utilities {
@@ -192,6 +188,12 @@ const { lang, profile, page, ui } = Astro.props;
 
     .utilities {
       grid-column: 2;
+    }
+  }
+
+  @media print {
+    .app-header {
+      position: absolute;
     }
   }
 </style>
