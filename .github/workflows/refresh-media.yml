@@ -1,4 +1,4 @@
-name: Refresh media
+name: refresh-media
 
 on:
   workflow_dispatch:
@@ -15,16 +15,19 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: npm
 
-      - run: npm ci
+      - name: Install deps
+        run: npm ci
 
       - name: Install yt-dlp
         run: pipx install "yt-dlp[default,curl-cffi]"
@@ -41,7 +44,7 @@ jobs:
       - name: Validate generated cache
         run: npm run validate:media
 
-      - name: Commit refreshed media
+      - name: Commit changes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -51,7 +54,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh generated media'
+          git commit -m 'update media data'
           git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
           git pull --rebase --autostash
           git push
