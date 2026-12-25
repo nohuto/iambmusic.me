@@ -1,20 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import type { Profile, ProfileId, UiDictionary } from '../../data/types.ts';
+import type { Profile, UiDictionary } from '../../data/types.ts';
 import { getPlayables } from '../../lib/playable.ts';
 import Icon from '../ui/Icon.astro';
 import { inlineJson } from '../../lib/inline-json.ts';
 
 interface Props {
   profile: Profile;
-  profileId: ProfileId;
   ui: UiDictionary;
 }
 
-const { profile, profileId, ui } = Astro.props;
-const playables = getPlayables(profile, profileId);
+const { profile, ui } = Astro.props;
+const playables = getPlayables(profile);
 const first = profile.tracks[0];
-const hasQueue = playables.length > 1;
 ---
 
 {first && (
@@ -23,7 +21,7 @@ const hasQueue = playables.length > 1;
     role="region"
     aria-label={ui.player.region}
     data-player
-    data-profile={profileId}
+    data-profile={profile.id}
     data-queued={ui.music.queued}
     data-copied={ui.music.copied}
     data-copy-failed={ui.actions.copyFailed}
@@ -48,7 +46,7 @@ const hasQueue = playables.length > 1;
         <span class="art">
           <span class="art-image" data-player-art>
             <Image
-              src={profile.images.logo}
+              src={profile.logo}
               alt=""
               width={80}
               widths={[80, 120, 240, 464]}
@@ -59,17 +57,10 @@ const hasQueue = playables.length > 1;
             class="art-toggle icon-action"
             type="button"
             data-player-art-toggle
-            data-expand={ui.player.expandArt}
-            data-collapse={ui.player.collapseArt}
             aria-expanded="false"
-            aria-label={ui.player.expandArt}
+            aria-label={ui.player.art}
           >
-            <span data-art-icon="up">
-              <Icon name="caret-up" weight="bold" size="0.7rem" />
-            </span>
-            <span data-art-icon="down">
-              <Icon name="caret-down" weight="bold" size="0.7rem" />
-            </span>
+            <Icon name="caret-up" weight="bold" size="0.7rem" />
           </button>
         </span>
       </span>
@@ -95,24 +86,20 @@ const hasQueue = playables.length > 1;
           class="icon-action"
           type="button"
           data-player-shuffle
-          data-on={ui.player.shuffleOff}
-          data-off={ui.player.shuffleOn}
           aria-pressed="false"
-          aria-label={ui.player.shuffleOn}
+          aria-label={ui.player.shuffle}
         >
           <Icon name="shuffle" size="1rem" />
         </button>
-        {hasQueue && (
-          <button
-            class="icon-action"
-            type="button"
-            data-player-previous
-            aria-label={ui.player.previous}
-            aria-keyshortcuts="Control+ArrowLeft Meta+ArrowLeft"
-          >
-            <Icon name="skip-back" weight="fill" size="1.05rem" />
-          </button>
-        )}
+        <button
+          class="icon-action"
+          type="button"
+          data-player-previous
+          aria-label={ui.player.previous}
+          aria-keyshortcuts="Control+ArrowLeft Meta+ArrowLeft"
+        >
+          <Icon name="skip-back" weight="fill" size="1.05rem" />
+        </button>
         <button
           class="play icon-action"
           type="button"
@@ -129,17 +116,15 @@ const hasQueue = playables.length > 1;
             <Icon name="pause" weight="fill" size="1.15rem" />
           </span>
         </button>
-        {hasQueue && (
-          <button
-            class="icon-action"
-            type="button"
-            data-player-next
-            aria-label={ui.player.next}
-            aria-keyshortcuts="Control+ArrowRight Meta+ArrowRight"
-          >
-            <Icon name="skip-forward" weight="fill" size="1.05rem" />
-          </button>
-        )}
+        <button
+          class="icon-action"
+          type="button"
+          data-player-next
+          aria-label={ui.player.next}
+          aria-keyshortcuts="Control+ArrowRight Meta+ArrowRight"
+        >
+          <Icon name="skip-forward" weight="fill" size="1.05rem" />
+        </button>
         <button
           class="icon-action"
           type="button"
@@ -166,7 +151,7 @@ const hasQueue = playables.length > 1;
         <input
           type="range"
           value="0"
-          step="0.1"
+          step="any"
           data-player-seek
           aria-label={ui.player.seek}
         />
@@ -219,8 +204,6 @@ const hasQueue = playables.length > 1;
         />
       </div>
     </div>
-
-    <p class="sr-only" data-player-status role="status" />
 
     <p
       class="error"
@@ -315,19 +298,13 @@ const hasQueue = playables.length > 1;
     }
   }
 
-  [data-art-icon] {
-    grid-area: 1 / 1;
-    display: none;
-  }
-
-  .dock:not([data-art='expanded']) [data-art-icon='up'],
-  .dock[data-art='expanded'] [data-art-icon='down'] {
-    display: block;
-  }
-
-  @media (min-width: 60rem) {
+  @media (min-width: 60rem) and (height > 34rem) {
     .art-toggle {
       display: grid;
+    }
+
+    .dock[data-art='expanded'] .art-toggle :global(.icon-glyph) {
+      rotate: 180deg;
     }
 
     .dock[data-art='expanded'] .identity {
@@ -359,12 +336,6 @@ const hasQueue = playables.length > 1;
     border: 0;
     opacity: 0;
     pointer-events: none;
-  }
-
-  @media (max-height: 34rem) {
-    .art-toggle {
-      display: none;
-    }
   }
 
   .art-image :global(img) {
@@ -512,7 +483,7 @@ const hasQueue = playables.length > 1;
 
   .error {
     grid-column: 1 / -1;
-    color: var(--ink);
+    color: var(--legend);
     font-size: var(--step-0);
   }
 
@@ -576,6 +547,15 @@ const hasQueue = playables.length > 1;
   input[type='range']:active::-moz-range-thumb,
   input[type='range']:focus-visible::-moz-range-thumb {
     opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    input[type='range'] {
+      forced-color-adjust: none;
+      --ink: Highlight;
+      --panel-hover: GrayText;
+      --legend: CanvasText;
+    }
   }
 
   @media (min-width: 48rem) {

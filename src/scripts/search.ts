@@ -11,29 +11,7 @@ const normalise = (value: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const clock = (seconds: number | null | undefined) => {
-  if (typeof seconds !== 'number' || !Number.isFinite(seconds)) return '';
-  return formatClock(seconds);
-};
-
-const dialogNow = () =>
-  document.querySelector<HTMLDialogElement>('[data-search-dialog]');
-const inputNow = () =>
-  document.querySelector<HTMLInputElement>('[data-search-input]');
-const resultsNow = () =>
-  document.querySelector<HTMLUListElement>('[data-search-results]');
-
 let invoker: HTMLElement | null = null;
-
-function setup(): void {
-  const dialog = dialogNow();
-  const input = inputNow();
-  const results = resultsNow();
-  if (!dialog || !input || !results || dialog.dataset['searchReady'] === 'yes')
-    return;
-  dialog.dataset['searchReady'] = 'yes';
-  bind(dialog, input, results);
-}
 
 function bind(
   dialog: HTMLDialogElement,
@@ -50,12 +28,8 @@ function bind(
   let matches: Playable[] = [];
   let active = -1;
 
-  function close(): void {
-    if (dialog.open) dialog.close();
-  }
-
   function select(entry: Playable): void {
-    close();
+    dialog.close();
     const filter = entry.kind === 'local' ? '' : `source=${entry.kind}&`;
     void navigate(
       `${musicPath}?${filter}focus=${encodeURIComponent(entry.id)}`,
@@ -125,8 +99,9 @@ function bind(
       const side = document.createElement('span');
       side.className = 'side';
       side.textContent =
-        clock(entry.durationSeconds) ||
-        (entry.kind === 'local' ? '-' : sourceNames[entry.kind]);
+        entry.kind !== 'local' && entry.durationSeconds === null
+          ? sourceNames[entry.kind]
+          : formatClock(entry.durationSeconds ?? 0);
 
       row.append(art, name, side);
       row.addEventListener('click', () => select(entry));
@@ -156,7 +131,7 @@ function bind(
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     event.preventDefault();
-    close();
+    dialog.close();
   });
   dialog.addEventListener('close', () => {
     if (dialog.open || !dialog.isConnected) return;
@@ -165,15 +140,27 @@ function bind(
     invoker = null;
   });
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
+    if (
+      event.target === dialog ||
+      eventElement(event)?.closest('[data-search-close]')
+    )
+      dialog.close();
   });
 }
 
 function openSearch(trigger: HTMLElement | null): void {
-  setup();
-  const dialog = dialogNow();
-  const input = inputNow();
-  if (!dialog || !input) return;
+  const dialog = document.querySelector<HTMLDialogElement>(
+    '[data-search-dialog]',
+  );
+  const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
+  const results = dialog?.querySelector<HTMLUListElement>(
+    '[data-search-results]',
+  );
+  if (!dialog || !input || !results) return;
+  if (dialog.dataset['searchReady'] !== 'yes') {
+    dialog.dataset['searchReady'] = 'yes';
+    bind(dialog, input, results);
+  }
 
   input.form?.reset();
   if (!dialog.open) {
@@ -184,23 +171,13 @@ function openSearch(trigger: HTMLElement | null): void {
 }
 
 document.addEventListener('click', (event) => {
-  const target = eventElement(event);
-  if (target?.closest('[data-search-close]')) {
-    dialogNow()?.close();
-    return;
-  }
-
-  const trigger = target?.closest<HTMLElement>('[data-search-open]');
-  if (!trigger) return;
-  openSearch(trigger);
+  const trigger =
+    eventElement(event)?.closest<HTMLElement>('[data-search-open]');
+  if (trigger) openSearch(trigger);
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey))
-    return;
-  if (
-    eventElement(event)?.closest('input, textarea, select, [contenteditable]')
-  )
     return;
   event.preventDefault();
   openSearch(
@@ -209,6 +186,3 @@ document.addEventListener('keydown', (event) => {
       : null,
   );
 });
-
-setup();
-document.addEventListener('astro:page-load', setup);

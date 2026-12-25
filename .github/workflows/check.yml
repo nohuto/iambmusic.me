@@ -24,11 +24,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install deps
-        run: npm ci
-
-      - name: Check formatting
-        run: npm run format:check
-
       - name: Build
-        run: npm run build
+        run: |
+          npm ci
+          npm run format:check
+          npm run build

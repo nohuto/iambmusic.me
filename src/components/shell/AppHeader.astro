@@ -4,7 +4,6 @@ import type {
   Language,
   PageId,
   Profile,
-  ProfileId,
   UiDictionary,
 } from '../../data/types.ts';
 import { routePath } from '../../lib/routes.ts';
@@ -15,26 +14,20 @@ import ThemeControl from './ThemeControl.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
-  activeProfile: Profile;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
 }
 
-const { lang, profile, activeProfile, page, ui } = Astro.props;
+const { lang, profile, page, ui } = Astro.props;
 ---
 
 <span class="sticky-probe" data-header-sentinel aria-hidden="true"></span>
 
 <header class="app-header" data-app-header>
-  <a class="mark" href={routePath(lang, profile, 'home')}>
-    <Image
-      src={activeProfile.images.logo}
-      alt=""
-      width={30}
-      densities={[1, 2, 3]}
-    />
-    <span>{activeProfile.shortName}</span>
+  <a class="mark" href={routePath(lang, profile.id, 'home')}>
+    <Image src={profile.logo} alt="" width={30} densities={[1, 2, 3]} />
+    <span>{profile.shortName}</span>
   </a>
 
   <button
@@ -89,7 +82,6 @@ const { lang, profile, activeProfile, page, ui } = Astro.props;
 
   .app-header[data-stuck] {
     background: color-mix(in srgb, var(--panel-ground) 72%, transparent);
-    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
 

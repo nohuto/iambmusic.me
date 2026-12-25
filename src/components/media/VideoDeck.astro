@@ -1,10 +1,5 @@
 ---
-import type {
-  Language,
-  Profile,
-  ProfileId,
-  UiDictionary,
-} from '../../data/types.ts';
+import type { Language, Profile, UiDictionary } from '../../data/types.ts';
 import type { LibraryRow } from '../../lib/library.ts';
 import { routePath } from '../../lib/routes.ts';
 import MediaHead from './MediaHead.astro';
@@ -14,13 +9,12 @@ interface Props {
   rows: readonly LibraryRow[];
   lang: Language;
   profile: Profile;
-  profileId: ProfileId;
   ui: UiDictionary;
   heading: string;
 }
 
-const { rows, lang, profile, profileId, ui, heading } = Astro.props;
-const moreHref = routePath(lang, profileId, 'music');
+const { rows, lang, profile, ui, heading } = Astro.props;
+const moreHref = routePath(lang, profile.id, 'music');
 ---
 
 <section class="panel deck" data-sortable aria-labelledby="deck-heading">
@@ -47,13 +41,7 @@ const moreHref = routePath(lang, profileId, 'music');
             data-sort-date={row.publishedAt ?? ''}
             data-sort-order={position}
           >
-            <MediaRow
-              row={row}
-              position={position + 1}
-              profile={profile}
-              lang={lang}
-              ui={ui}
-            />
+            <MediaRow row={row} profile={profile} lang={lang} ui={ui} />
           </li>
         ))}
       </ul>

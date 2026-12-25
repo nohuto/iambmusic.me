@@ -1,41 +1,18 @@
-import { toIsoTimestamp } from './timestamps.mjs';
+import { fetchJson, toIsoTimestamp } from './util.mjs';
 
 const API_ROOT = 'https://api.soundcloud.com/';
 const TOKEN_URL = 'https://secure.soundcloud.com/oauth/token';
 
-async function readJson(response, label) {
-  if (!response.ok)
-    throw new Error(`${label}: request rejected with HTTP ${response.status}`);
-  try {
-    return await response.json();
-  } catch (error) {
-    throw new Error(`${label}: response was not valid JSON`, { cause: error });
-  }
-}
-
-export async function createSoundCloudRequest(
-  clientId,
-  clientSecret,
-  fetchImpl = fetch,
-) {
-  let response;
-  try {
-    response = await fetchImpl(TOKEN_URL, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json; charset=utf-8',
-        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: 'grant_type=client_credentials',
-    });
-  } catch (error) {
-    throw new Error('soundcloud auth: network request failed', {
-      cause: error,
-    });
-  }
-
-  const token = await readJson(response, 'soundcloud auth');
+export async function createSoundCloudRequest(clientId, clientSecret) {
+  const token = await fetchJson('soundcloud auth', TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json; charset=utf-8',
+      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: 'grant_type=client_credentials',
+  });
   if (
     typeof token?.access_token !== 'string' ||
     token.access_token.length === 0
@@ -43,24 +20,16 @@ export async function createSoundCloudRequest(
     throw new Error('soundcloud auth: access token was missing');
   }
 
-  return async function request(resource) {
+  return function request(resource) {
     const url = new URL(resource, API_ROOT);
     if (url.origin !== new URL(API_ROOT).origin)
       throw new Error(`soundcloud: unexpected origin ${url.origin}`);
-    let result;
-    try {
-      result = await fetchImpl(url, {
-        headers: {
-          Accept: 'application/json; charset=utf-8',
-          Authorization: `OAuth ${token.access_token}`,
-        },
-      });
-    } catch (error) {
-      throw new Error(`soundcloud ${url.pathname}: network request failed`, {
-        cause: error,
-      });
-    }
-    return readJson(result, `soundcloud ${url.pathname}`);
+    return fetchJson(`soundcloud ${url.pathname}`, url, {
+      headers: {
+        Accept: 'application/json; charset=utf-8',
+        Authorization: `OAuth ${token.access_token}`,
+      },
+    });
   };
 }
 
@@ -89,25 +58,22 @@ function normalizeSoundCloudTracks(tracks) {
       url: track.permalink_url,
       title: track.title,
       publishedAt,
-      discoveredAt: publishedAt,
       durationSeconds: Number.isFinite(track.duration)
         ? Math.round(track.duration / 1000)
         : null,
       thumbnail:
         typeof artwork === 'string' && artwork.startsWith('https://')
-          ? { url: artwork, width: null, height: null }
+          ? artwork
           : null,
       playback: playable ? 'soundcloud-widget' : 'external',
     });
   }
-  return items.sort(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
-  );
+  return items;
 }
 
-async function widgetResolves(profileUrl, fetchImpl) {
+async function widgetResolves(profileUrl) {
   try {
-    const response = await fetchImpl(
+    const response = await fetch(
       `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(profileUrl)}`,
     );
     return response.ok || response.status === 429 || response.status >= 500;
@@ -116,7 +82,7 @@ async function widgetResolves(profileUrl, fetchImpl) {
   }
 }
 
-export async function fetchSoundCloud(profileUrl, request, fetchImpl = fetch) {
+export async function fetchSoundCloud(profileUrl, request) {
   const profile = await request(
     `/resolve?url=${encodeURIComponent(profileUrl)}`,
   );
@@ -139,6 +105,6 @@ export async function fetchSoundCloud(profileUrl, request, fetchImpl = fetch) {
     next = page.next_href;
   }
   const items = normalizeSoundCloudTracks(tracks);
-  if (await widgetResolves(profileUrl, fetchImpl)) return items;
+  if (await widgetResolves(profileUrl)) return items;
   return items.map((item) => ({ ...item, playback: 'external' }));
 }

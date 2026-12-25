@@ -6,16 +6,6 @@ function items(panel: HTMLElement): HTMLElement[] {
   return [...panel.querySelectorAll<HTMLElement>('[data-media-row]')];
 }
 
-function renumber(panel: HTMLElement): void {
-  let visible = 0;
-  for (const item of items(panel)) {
-    const cell = item.querySelector<HTMLElement>('[data-row-index]');
-    if (!item.hidden) visible += 1;
-    const index = item.hidden ? '' : String(visible);
-    if (cell && cell.textContent !== index) cell.textContent = index;
-  }
-}
-
 function sort(panel: HTMLElement, column: string, direction: Direction): void {
   const lang = document.documentElement.lang || 'de';
   const collator = new Intl.Collator(lang, {
@@ -109,8 +99,3 @@ export function restoreSort(value: string | null): void {
     sort(panel, column, direction as Direction);
   }
 }
-
-document.addEventListener('iamb:rows-changed', () => {
-  for (const panel of document.querySelectorAll<HTMLElement>('[data-sortable]'))
-    renumber(panel);
-});

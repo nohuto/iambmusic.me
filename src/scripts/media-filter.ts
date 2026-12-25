@@ -3,11 +3,6 @@ import { restoreSort } from './media-sort.ts';
 
 const FOCUS_HIGHLIGHT_MS = 3500;
 
-interface Facts {
-  count: number;
-  date: string | null;
-}
-
 function apply(requested: string): void {
   const rows = [...document.querySelectorAll<HTMLElement>('[data-media-row]')];
   const empty = document.querySelector<HTMLElement>('[data-media-empty]');
@@ -17,17 +12,12 @@ function apply(requested: string): void {
   const source = links.some((link) => link.dataset['sourceLink'] === requested)
     ? requested
     : '';
-  const surface = document.querySelector<HTMLElement>('[data-media-surface]');
-  const owner = surface?.dataset['mediaSurface'] ?? '';
-  const sourceRoot = document.querySelector<HTMLAnchorElement>(
-    `[data-source-root="${owner}"]`,
-  );
   const factsEl = document.querySelector<HTMLElement>('[data-banner-facts]');
   const countEl = document.querySelector<HTMLElement>('[data-facts-count]');
   const dotEl = document.querySelector<HTMLElement>('[data-facts-dot]');
   const updatedEl = document.querySelector<HTMLElement>('[data-facts-updated]');
-  const sets: Record<string, Facts> = JSON.parse(
-    factsEl?.dataset['sets'] ?? '{}',
+  const dates: Record<string, string | null> = JSON.parse(
+    factsEl?.dataset['dates'] ?? '{}',
   );
 
   let visible = 0;
@@ -38,21 +28,18 @@ function apply(requested: string): void {
   }
   empty?.toggleAttribute('hidden', visible > 0);
 
-  const known = Object.hasOwn(sets, source) ? sets[source] : undefined;
-  const facts = known ?? { count: visible, date: null };
+  const date = dates[source];
   if (countEl)
-    countEl.textContent = `${facts.count} ${countEl.dataset['label'] ?? ''}`;
+    countEl.textContent = `${visible} ${countEl.dataset['label'] ?? ''}`;
   if (updatedEl) {
     const label = updatedEl.dataset['label'] ?? '';
-    updatedEl.textContent = facts.date ? `${label} ${facts.date}` : '';
-    updatedEl.toggleAttribute('hidden', !facts.date);
+    updatedEl.textContent = date ? `${label} ${date}` : '';
+    updatedEl.toggleAttribute('hidden', !date);
   }
-  dotEl?.toggleAttribute('hidden', !facts.date);
+  dotEl?.toggleAttribute('hidden', !date);
   document
     .querySelector('[data-lead-note]')
     ?.toggleAttribute('hidden', source !== '' && source !== 'soundcloud');
-
-  sourceRoot?.setAttribute('aria-current', 'page');
 
   for (const link of links) {
     const isActive = (link.dataset['sourceLink'] ?? '') === source;
@@ -92,8 +79,12 @@ function applyFromUrl(): void {
 }
 
 function focusFromUrl(): void {
-  const focus = new URLSearchParams(location.search).get('focus');
-  if (focus) focusRow(focus);
+  const url = new URL(location.href);
+  const focus = url.searchParams.get('focus');
+  if (!focus) return;
+  focusRow(focus);
+  url.searchParams.delete('focus');
+  history.replaceState(history.state, '', url);
 }
 
 let navigating = false;

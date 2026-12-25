@@ -1,4 +1,3 @@
-import { embedUrl } from '../lib/youtube.ts';
 import type {
   Playable,
   PlayableSoundCloud,
@@ -23,10 +22,13 @@ import {
 import { readSession, writeSession } from './player-session.ts';
 import { sourceNames } from '../lib/sources.ts';
 import { eventElement } from './dom.ts';
-import { copyText } from './clipboard.ts';
+import { copyText, showToast } from './clipboard.ts';
+import { storageGet, storageSet } from './storage.ts';
 
 const PROGRESS_TICK_MS = 500;
 const SOUNDCLOUD_START_TIMEOUT_MS = 8000;
+const VOLUME_KEY = 'iambmusic-volume';
+const MUTED_KEY = 'iambmusic-muted';
 
 function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   const stage = document.querySelector<HTMLDialogElement>(
@@ -47,7 +49,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   const titleEl = pick('[data-player-title]');
   const artEl = pick('[data-player-art]');
-  const sourceEl = pick('[data-player-source]');
+  const sourceEl = pick<HTMLAnchorElement>('[data-player-source]');
   const soundcloudFrame = pick<HTMLIFrameElement>('[data-soundcloud-frame]');
   const toggle = pick<HTMLButtonElement>('[data-player-toggle]');
   const previous = pick<HTMLButtonElement>('[data-player-previous]');
@@ -63,7 +65,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     document.querySelector<HTMLButtonElement>('[data-video-close]');
   const shuffle = pick<HTMLButtonElement>('[data-player-shuffle]');
   const repeat = pick<HTMLButtonElement>('[data-player-repeat]');
-  const status = pick('[data-player-status]');
   const artToggle = pick<HTMLButtonElement>('[data-player-art-toggle]');
   const artHtml = artEl?.innerHTML ?? '';
 
@@ -90,7 +91,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   let request = 0;
   let ticker = 0;
   let resumeLocal = 0;
-  let muted = false;
+  let muted = storageGet(MUTED_KEY) === 'true';
   let switching = false;
   let shuffled = false;
   let repeatMode: RepeatMode = 'off';
@@ -121,13 +122,14 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     syncRows();
   }
 
-  function setSkipAvailable(enabled: boolean): void {
-    previous?.toggleAttribute('hidden', !enabled);
-    next?.toggleAttribute('hidden', !enabled);
+  function setElapsed(seconds: number): void {
+    const text = clock(seconds);
+    if (elapsed) elapsed.textContent = text;
+    seek?.setAttribute('aria-valuetext', text);
   }
 
   function setProgress(current: number, total: number): void {
-    if (elapsed && !scrubbing) elapsed.textContent = clock(current);
+    if (!scrubbing) setElapsed(current);
     if (duration) duration.textContent = clock(total);
     if (seek && !scrubbing) {
       seek.max = String(total || 0);
@@ -136,27 +138,24 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     }
   }
 
-  function identify(
-    item: { title: string; thumbnail?: string | null; url?: string },
-    source: 'youtube' | 'soundcloud' | null,
-  ): void {
+  function identify(item: Playable): void {
     if (titleEl) titleEl.textContent = item.title;
-    sourceEl?.toggleAttribute('hidden', source === null);
-    if (sourceEl instanceof HTMLAnchorElement && source) {
-      sourceEl.href = item.url ?? '#';
+    sourceEl?.toggleAttribute('hidden', item.kind === 'local');
+    if (sourceEl && item.kind !== 'local') {
+      sourceEl.href = item.url;
       const label = sourceEl.querySelector<HTMLElement>(
         '[data-player-source-label]',
       );
-      if (label) label.textContent = sourceNames[source];
+      if (label) label.textContent = sourceNames[item.kind];
       for (const icon of sourceEl.querySelectorAll<HTMLElement>(
         '[data-player-source-icon]',
       )) {
         icon.style.display =
-          icon.dataset['playerSourceIcon'] === source ? 'block' : 'none';
+          icon.dataset['playerSourceIcon'] === item.kind ? 'block' : 'none';
       }
     }
     if (!artEl) return;
-    if (source && item.thumbnail) {
+    if (item.kind !== 'local' && item.thumbnail) {
       const image = document.createElement('img');
       image.src = item.thumbnail;
       image.alt = '';
@@ -178,11 +177,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
             ? '4.25rem'
             : '14.5rem',
       );
-  }
-
-  function announce(message: string | undefined): void {
-    if (!status || !message) return;
-    status.textContent = message;
   }
 
   function syncRows(): void {
@@ -217,6 +211,8 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     const label = muted ? mute?.dataset['unmute'] : mute?.dataset['mute'];
     if (label) mute?.setAttribute('aria-label', label);
     setFill(volume);
+    storageSet(VOLUME_KEY, String(level));
+    storageSet(MUTED_KEY, String(muted));
   }
 
   function showError(message: string | undefined): void {
@@ -234,10 +230,12 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   }
 
   function currentTime(): number {
-    if (current.kind === 'youtube')
-      return player ? player.getCurrentTime() : remotePosition;
-    if (current.kind === 'soundcloud') return remotePosition;
-    return resumeLocal || audio.currentTime;
+    const at =
+      current.kind === 'local'
+        ? resumeLocal || audio.currentTime
+        : (player?.getCurrentTime() ?? remotePosition);
+    // A finished song starts over.
+    return remoteDuration && at > remoteDuration - 1 ? 0 : at;
   }
 
   function remember(): void {
@@ -246,7 +244,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       time: currentTime(),
       shuffled,
       repeatMode,
-      sequence: queueContextLocked ? sequence : undefined,
+      sequence: queueContextLocked ? sequence : null,
       order,
       manualQueue,
       listAt,
@@ -291,24 +289,16 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     hideStage();
   }
 
-  function clearSoundCloud(
-    resetProgress = current.kind === 'soundcloud',
-  ): void {
+  function clearSoundCloud(): void {
     window.clearTimeout(soundcloudStartTimer);
     starting = false;
     soundcloudPlayer?.pause();
-    if (resetProgress) {
-      remotePosition = 0;
-      remoteDuration = 0;
-    }
   }
 
   function closeVideo(): void {
     playbackWanted = false;
     starting = false;
-    const at = player?.getCurrentTime();
-    if (typeof at === 'number' && Number.isFinite(at) && at >= 0)
-      remotePosition = at;
+    remotePosition = currentTime();
     releasePlayer();
     hideStage();
     setState(false);
@@ -326,7 +316,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     starting = shouldPlay && item.kind !== 'local';
     remotePosition = startSeconds;
     remoteDuration = item.durationSeconds ?? 0;
-    identify(item, item.kind === 'local' ? null : item.kind);
+    identify(item);
     error?.setAttribute('hidden', '');
     setProgress(startSeconds, remoteDuration);
     setState(false);
@@ -341,16 +331,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     clearVideo();
     clearSoundCloud();
 
-    const fresh = audio.networkState === HTMLMediaElement.NETWORK_EMPTY;
-    audio.replaceChildren(
-      ...track.sources.map((source) => {
-        const element = document.createElement('source');
-        element.src = source.src;
-        element.type = source.mimeType;
-        return element;
-      }),
-    );
-    if (!fresh) audio.load();
+    audio.src = track.src;
     resumeLocal = startSeconds;
     setCurrent(track, startSeconds, play);
     if (play) playLocal();
@@ -360,7 +341,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     const id = current.id;
     const request = ++localRequest;
     error?.setAttribute('hidden', '');
-    if (audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
+    if (audio.error) audio.load();
     void audio.play().catch(() => {
       if (
         current.kind !== 'local' ||
@@ -381,37 +362,43 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     }
     stage.dataset['mode'] = expanded ? 'expanded' : 'compact';
     if (expanded) stage.showModal();
-    else stage.show();
+    else stage.open = true;
     const label = expanded
       ? stageToggle?.dataset['collapse']
       : stageToggle?.dataset['expand'];
     if (label) stageToggle?.setAttribute('aria-label', label);
   }
 
-  function selectVideo(
-    item: PlayableVideo,
+  function selectRemote(
+    item: PlayableVideo | PlayableSoundCloud,
     startSeconds: number,
-    shouldPlay = false,
+    shouldPlay: boolean,
   ): void {
     audio.pause();
+    clearVideo();
     clearSoundCloud();
     setCurrent(item, startSeconds, shouldPlay);
   }
 
   async function playVideo(
     item: PlayableVideo,
-    expanded = false,
-    startSeconds = 0,
+    startSeconds: number,
   ): Promise<void> {
     if (!stage || !frame) return;
-    releasePlayer();
-    selectVideo(item, startSeconds, true);
+    selectRemote(item, startSeconds, true);
     stageToggle?.removeAttribute('hidden');
-    showStage(expanded);
+    showStage(false);
 
     const token = request;
     const iframe = document.createElement('iframe');
-    iframe.src = embedUrl(item.videoId, location.origin);
+    const options = new URLSearchParams({
+      autoplay: '1',
+      playsinline: '1',
+      rel: '0',
+      enablejsapi: '1',
+      origin: location.origin,
+    });
+    iframe.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?${options}`;
     iframe.title = item.title;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.allow =
@@ -450,7 +437,8 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
               playbackWanted = false;
             }
             setState(playbackWanted && (started || buffering));
-            setProgress(player.getCurrentTime(), player.getDuration());
+            remoteDuration = player.getDuration();
+            setProgress(player.getCurrentTime(), remoteDuration);
             if (started) startTicker();
             else if (!buffering) {
               stopTicker();
@@ -475,17 +463,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     clearVideo();
     failPlayback(error?.dataset['video']);
     if (refocus) toggle?.focus();
-  }
-
-  function selectSoundCloud(
-    item: PlayableSoundCloud,
-    startSeconds: number,
-    shouldPlay = false,
-  ): void {
-    audio.pause();
-    clearVideo();
-    clearSoundCloud();
-    setCurrent(item, startSeconds, shouldPlay);
   }
 
   const soundcloudOptions = {
@@ -589,7 +566,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     }
     const profile = soundcloudProfile(current);
     if (soundcloudSource !== profile)
-      loadSoundCloud(widget, profile, Math.max(0, profileIndex(current)));
+      loadSoundCloud(widget, profile, profileIndex(current));
     else loadSoundCloud(widget, current.url, 0);
   }
 
@@ -657,10 +634,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
         if (!playing()) setState(true);
       }
       remotePosition = data.currentPosition / 1000;
-      setProgress(
-        remotePosition,
-        remoteDuration || current.durationSeconds || 0,
-      );
+      setProgress(remotePosition, remoteDuration);
     });
     widget.bind(events.FINISH, (data) => {
       if (!isCurrentSound(data)) return;
@@ -689,7 +663,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
           soundcloudStalled = false;
           soundcloudFrame.src = soundcloudUrl(
             soundcloudProfile(item),
-            Math.max(0, profileIndex(item)),
+            profileIndex(item),
           );
         }
         waitForSoundCloudProgress(soundId(item));
@@ -703,14 +677,11 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     }
     const profile = soundcloudProfile(item);
     soundcloudSource = profile;
-    soundcloudFrame.src = soundcloudUrl(
-      profile,
-      Math.max(0, profileIndex(item)),
-    );
+    soundcloudFrame.src = soundcloudUrl(profile, profileIndex(item));
     waitForSoundCloudProgress(soundId(item));
 
     try {
-      const api = window.SC?.Widget ? window.SC : await soundcloudApi();
+      const api = await soundcloudApi();
       soundcloudPlayer = api.Widget(soundcloudFrame);
       bindSoundCloud(api, soundcloudPlayer);
     } catch {
@@ -719,14 +690,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       window.clearTimeout(soundcloudStartTimer);
       if (current.kind === 'soundcloud') failPlayback(error?.dataset['track']);
     }
-  }
-
-  async function playSoundCloud(
-    item: PlayableSoundCloud,
-    startSeconds = 0,
-  ): Promise<void> {
-    selectSoundCloud(item, startSeconds, true);
-    await startSoundCloud(item, startSeconds);
   }
 
   function pauseCurrent(): void {
@@ -740,16 +703,15 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   }
 
   function resumeCurrent(): void {
-    adoptVisibleSequence(current.id);
+    if (!queueContextLocked) lockVisibleSequence(current.id);
     playbackWanted = true;
     starting = current.kind !== 'local';
     error?.setAttribute('hidden', '');
     if (current.kind === 'youtube') {
-      if (!player || !youtubeStarted)
-        void playVideo(current, false, remotePosition);
+      if (!player || !youtubeStarted) void playVideo(current, remotePosition);
       else player.playVideo();
     } else if (current.kind === 'soundcloud') {
-      void startSoundCloud(current, remotePosition);
+      void startSoundCloud(current, currentTime());
     } else {
       playLocal();
     }
@@ -766,7 +728,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   function rebuildOrder(): void {
     order = playOrder(sequence, listAt ?? current.id, shuffled);
-    setSkipAvailable(order.length > 1);
   }
 
   function visibleSequence(): string[] {
@@ -786,10 +747,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     rebuildOrder();
   }
 
-  function adoptVisibleSequence(id: string): void {
-    if (!queueContextLocked) lockVisibleSequence(id);
-  }
-
   function lockVisibleSequence(id: string): void {
     const visible = visibleSequence();
     if (!visible.includes(id)) return;
@@ -805,8 +762,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   function syncModes(): void {
     shuffle?.setAttribute('aria-pressed', String(shuffled));
-    const shuffleLabel = shuffle?.dataset[shuffled ? 'on' : 'off'];
-    if (shuffleLabel) shuffle?.setAttribute('aria-label', shuffleLabel);
     repeat?.setAttribute('data-repeat', repeatMode);
     const repeatLabel = repeat?.dataset[repeatMode];
     if (repeatLabel) repeat?.setAttribute('aria-label', repeatLabel);
@@ -814,56 +769,31 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
 
   function selectById(id: string, play: boolean): void {
     const item = items.get(id);
-    if (item) selectItem(item, play);
-  }
-
-  function selectItem(item: Playable, play: boolean): void {
+    if (!item) return;
     if (item.kind === 'local') {
       loadTrack(item, play);
       return;
     }
-    if (item.kind === 'soundcloud') {
-      if (play) void playSoundCloud(item);
-      else selectSoundCloud(item, 0);
-      return;
-    }
-    if (play && player && stage?.open) {
-      playbackWanted = true;
-      starting = true;
-      current = item;
-      remotePosition = 0;
-      remoteDuration = item.durationSeconds ?? 0;
+    if (item.kind === 'youtube' && play) {
+      if (!player || !stage?.open) {
+        void playVideo(item, 0);
+        return;
+      }
       const iframe = frame?.querySelector<HTMLIFrameElement>('iframe');
       if (iframe) iframe.title = item.title;
       youtubeStarted = false;
-      identify(item, 'youtube');
-      setProgress(0, remoteDuration);
-      syncRows();
+      setCurrent(item, 0, true);
       player.loadVideoById(item.videoId);
-      remember();
       return;
     }
-    if (play) {
-      void playVideo(item);
-      return;
-    }
-    clearVideo();
-    selectVideo(item, 0);
+    selectRemote(item, 0, play);
+    if (play && item.kind === 'soundcloud') void startSoundCloud(item, 0);
   }
 
   function takeQueued(): string | undefined {
-    for (
-      let id = manualQueue.shift();
-      id !== undefined;
-      id = manualQueue.shift()
-    ) {
-      if (items.has(id)) {
-        listAt ??= current.id;
-        remember();
-        return id;
-      }
-    }
-    return undefined;
+    const id = manualQueue.shift();
+    if (id !== undefined) listAt ??= current.id;
+    return id;
   }
 
   function step(delta: number): void {
@@ -889,17 +819,13 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
       return;
     }
     const from = listAt ?? current.id;
-    const target = neighbour(1) ?? (repeatMode === 'all' ? from : undefined);
     listAt = null;
-    if (
-      target === undefined ||
-      (repeatMode === 'off' && isLastIn(order, from))
-    ) {
+    if (repeatMode === 'off' && isLastIn(order, from)) {
       playbackWanted = false;
       setState(false);
       return;
     }
-    selectById(target, true);
+    selectById(neighbourIn(order, from, 1) ?? from, true);
   }
 
   previous?.addEventListener('click', () => step(-1));
@@ -918,23 +844,18 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     remember();
   });
 
-  stageToggle?.addEventListener('click', () => {
-    if (current.kind !== 'youtube') return;
-    showStage(stage?.dataset['mode'] !== 'expanded');
-  });
+  stageToggle?.addEventListener('click', () =>
+    showStage(stage?.dataset['mode'] !== 'expanded'),
+  );
 
   document
     .querySelector('[data-video-collapse]')
     ?.addEventListener('click', () => {
-      if (current.kind !== 'youtube') return;
       showStage(false);
       stageToggle?.focus();
     });
 
-  stageClose?.addEventListener('click', () => {
-    closeVideo();
-    toggle?.focus();
-  });
+  stageClose?.addEventListener('click', () => stage?.close());
 
   stage?.addEventListener('close', () => {
     if (switching) {
@@ -946,11 +867,8 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   });
 
   audio.addEventListener('play', () => {
-    if (current.kind !== 'local') return;
-    if (!playbackWanted) {
-      audio.pause();
-      return;
-    }
+    if (current.kind !== 'local' || audio.paused) return;
+    playbackWanted = true;
     setState(true);
   });
   audio.addEventListener('pause', () => {
@@ -959,16 +877,10 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   audio.addEventListener('ended', () => {
     if (current.kind === 'local') advance();
   });
-  audio.addEventListener(
-    'error',
-    (event) => {
-      if (current.kind !== 'local' || !playbackWanted) return;
-      if (event.target !== audio && event.target !== audio.lastElementChild)
-        return;
+  audio.addEventListener('error', () => {
+    if (current.kind === 'local' && playbackWanted)
       failPlayback(error?.dataset['track']);
-    },
-    true,
-  );
+  });
 
   audio.addEventListener('loadedmetadata', () => {
     if (current.kind !== 'local') return;
@@ -980,7 +892,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   });
 
   audio.addEventListener('timeupdate', () => {
-    if (current.kind !== 'local') return;
+    if (current.kind !== 'local' || !audio.readyState) return;
     setProgress(audio.currentTime, audio.duration);
   });
 
@@ -991,7 +903,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   seek?.addEventListener('input', () => {
     scrubbing = true;
     setFill(seek);
-    if (elapsed) elapsed.textContent = clock(Number(seek.value));
+    setElapsed(Number(seek.value));
     if (current.kind !== 'local') return;
     if (audio.readyState === HTMLMediaElement.HAVE_NOTHING)
       resumeLocal = Number(seek.value);
@@ -1038,16 +950,6 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     return document.querySelector('dialog:modal, :popover-open') !== null;
   }
 
-  function blocksPlayerShortcut(target: EventTarget | null): boolean {
-    if (overlayOpen()) return true;
-    return (
-      target instanceof Element &&
-      target.closest(
-        'input, textarea, select, [contenteditable], [role="textbox"], [role="option"]',
-      ) !== null
-    );
-  }
-
   function changeVolume(delta: number): void {
     if (!volume) return;
     const level = Math.max(
@@ -1057,7 +959,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     volume.value = String(level);
     if (level > 0) muted = false;
     applyVolume();
-    announce(
+    showToast(
       `${volume.getAttribute('aria-label') ?? ''}: ${Math.round(level * 100)}%`,
     );
   }
@@ -1066,8 +968,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     if (event.defaultPrevented || event.repeat) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
       return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (event.code === 'Space' && !target?.closest('button, a')) {
+    if (event.code === 'Space' && !eventElement(event)?.closest('button, a')) {
       event.preventDefault();
       toggle?.click();
     } else if (event.key.toLowerCase() === 'm') {
@@ -1077,7 +978,12 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || blocksPlayerShortcut(event.target)) return;
+    if (
+      event.defaultPrevented ||
+      overlayOpen() ||
+      eventElement(event)?.closest('input')
+    )
+      return;
     const command = event.ctrlKey || event.metaKey;
 
     if (command && !event.altKey && !event.shiftKey) {
@@ -1094,9 +1000,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
   addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented || overlayOpen())
       return;
-    if (current.kind !== 'youtube') return;
-    if (stage?.dataset['mode'] !== 'compact') return;
-    closeVideo();
+    if (stage?.open) closeVideo();
   });
 
   new MutationObserver(syncArtSizes).observe(document.documentElement, {
@@ -1109,7 +1013,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     if (current.kind === 'youtube') remotePosition = currentTime();
     if (current.kind !== 'local') pauseCurrent();
     clearVideo();
-    clearSoundCloud(false);
+    clearSoundCloud();
   });
 
   function startById(id: string): void {
@@ -1124,23 +1028,11 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     dock.dataset['art'] = expanded ? 'expanded' : 'compact';
     syncArtSizes();
     artToggle?.setAttribute('aria-expanded', String(expanded));
-    const label = expanded
-      ? artToggle?.dataset['collapse']
-      : artToggle?.dataset['expand'];
-    if (label) artToggle?.setAttribute('aria-label', label);
   }
 
   artToggle?.addEventListener('click', () =>
     setArt(dock.dataset['art'] !== 'expanded'),
   );
-
-  const wideShell = matchMedia('(min-width: 60rem)');
-  wideShell.addEventListener('change', (event) => {
-    if (!event.matches) setArt(false);
-  });
-  matchMedia('(max-height: 34rem)').addEventListener('change', (event) => {
-    if (event.matches) setArt(false);
-  });
 
   document.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
@@ -1162,7 +1054,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     if (enqueue && queuedId) {
       manualQueue.push(queuedId);
       remember();
-      announce(dock.dataset['queued']);
+      showToast(dock.dataset['queued']);
       enqueue.closest<HTMLElement>('[popover]')?.hidePopover();
       return;
     }
@@ -1171,7 +1063,7 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     const link = copy?.dataset['rowCopy'];
     if (copy && link) {
       void copyText(link).then((copied) =>
-        announce(dock.dataset[copied ? 'copied' : 'copyFailed']),
+        showToast(dock.dataset[copied ? 'copied' : 'copyFailed']),
       );
       copy.closest<HTMLElement>('[popover]')?.hidePopover();
       return;
@@ -1195,23 +1087,8 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     startById(selected);
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const selected =
-      eventElement(event)?.closest<HTMLElement>('[data-row-select]')?.dataset[
-        'rowSelect'
-      ];
-    if (!selected) return;
-    event.preventDefault();
-    selectedId = selected;
-    syncRows();
-  });
-
   function readId(value: unknown): string | null {
-    if (typeof value === 'string' && items.has(value)) return value;
-    if (typeof value === 'number' && Number.isInteger(value))
-      return playables[value]?.id ?? null;
-    return null;
+    return typeof value === 'string' && items.has(value) ? value : null;
   }
 
   const saved = readSession(storageKey, readId);
@@ -1241,22 +1118,15 @@ function initPlayer(dock: HTMLElement, audio: HTMLAudioElement): void {
     shuffled &&
     savedOrder?.length === sequence.length &&
     savedOrder.every((id) => sequence.includes(id))
-  ) {
+  )
     order = savedOrder;
-    setSkipAvailable(order.length > 1);
-  } else {
-    rebuildOrder();
-  }
+  else rebuildOrder();
 
+  if (volume) volume.value = storageGet(VOLUME_KEY) ?? '';
   applyVolume();
   syncModes();
-  if (current.kind === 'youtube') {
-    selectVideo(current, savedTime);
-  } else if (current.kind === 'soundcloud') {
-    selectSoundCloud(current, savedTime);
-  } else {
-    loadTrack(current, false, savedTime);
-  }
+  if (current.kind === 'local') loadTrack(current, false, savedTime);
+  else selectRemote(current, savedTime, false);
 
   document.addEventListener('iamb:rows-changed', syncSequence);
   document.addEventListener('astro:after-swap', syncRows);

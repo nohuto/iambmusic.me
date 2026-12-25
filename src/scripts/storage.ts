@@ -6,20 +6,14 @@ export function storageGet(key: string): string | null | undefined {
   }
 }
 
-export function storageSet(key: string, value: string): boolean {
+export function storageSet(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
+  } catch {}
 }
 
-export function storageRemove(key: string): boolean {
+export function storageRemove(key: string): void {
   try {
     localStorage.removeItem(key);
-    return true;
-  } catch {
-    return false;
-  }
+  } catch {}
 }

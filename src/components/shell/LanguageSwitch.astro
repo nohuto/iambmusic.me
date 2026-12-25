@@ -2,7 +2,7 @@
 import type {
   Language,
   PageId,
-  ProfileId,
+  Profile,
   UiDictionary,
 } from '../../data/types.ts';
 import { languages } from '../../data/types.ts';
@@ -13,7 +13,7 @@ import Icon from '../ui/Icon.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
 }
@@ -22,7 +22,7 @@ const { lang, profile, page, ui } = Astro.props;
 const menuId = 'language-menu';
 ---
 
-<div class="language-switch">
+<div class="language-switch header-menu">
   <button class="trigger" type="button" popovertarget={menuId}>
     <Flag lang={lang} />
     <span class="full">{dictionaries[lang].languageName}</span>
@@ -38,7 +38,7 @@ const menuId = 'language-menu';
         return (
           <li>
             <a
-              href={routePath(option, profile, page)}
+              href={routePath(option, profile.id, page)}
               lang={languageTags[option]}
               hreflang={languageTags[option]}
               data-astro-reload
@@ -61,28 +61,8 @@ const menuId = 'language-menu';
 </div>
 
 <style>
-  .language-switch {
-    position: relative;
-    display: flex;
-  }
-
   .trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    block-size: var(--utility-height);
-    padding-inline: var(--space-2);
-    border: var(--rule) solid var(--panel-rule);
-    border-radius: var(--radius);
-    background: var(--panel-plate);
-    color: var(--legend);
     font-size: var(--step-0);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .trigger:hover {
-    border-color: var(--legend-faint);
   }
 
   .short {
@@ -91,42 +71,7 @@ const menuId = 'language-menu';
   }
 
   .menu {
-    inline-size: max-content;
-    min-inline-size: 10rem;
-    padding: var(--space-1) var(--space-2);
-  }
-
-  .menu ul {
-    display: grid;
-    align-content: start;
-    gap: var(--space-1);
-  }
-
-  .menu a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: 2rem;
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-inner);
-    color: var(--legend);
-    font-size: var(--step-nav);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .menu a:is(:hover, :focus-visible) {
-    background: var(--panel-hover);
-  }
-
-  .menu a[aria-current] .name {
-    color: var(--ink);
-  }
-
-  .state {
-    display: inline-flex;
-    color: var(--ink);
+    --menu-width: 10rem;
   }
 
   @media (max-width: 30rem) {

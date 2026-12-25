@@ -74,10 +74,6 @@ let soundcloudRequest: Promise<SoundCloudApi> | null = null;
 
 export function youtubeApi(): Promise<YouTubeApi> {
   youtubeRequest ??= new Promise<YouTubeApi>((resolve, reject) => {
-    if (window.YT?.Player) {
-      resolve(window.YT);
-      return;
-    }
     window.onYouTubeIframeAPIReady = () => {
       if (window.YT) resolve(window.YT);
       else reject(new Error('YouTube'));

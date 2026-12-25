@@ -1,0 +1,76 @@
+---
+import MediaTable from '../../../components/media/MediaTable.astro';
+import MusicBanner from '../../../components/media/MusicBanner.astro';
+import SourceFilter from '../../../components/media/SourceFilter.astro';
+import type { Language, Profile } from '../../../data/types.ts';
+import { getDictionary, localize } from '../../../i18n/index.ts';
+import AppLayout from '../../../layouts/AppLayout.astro';
+import {
+  getMusicRows,
+  getMusicSources,
+  getSocialRows,
+  getSocialSources,
+  hasPage,
+} from '../../../lib/library.ts';
+import { mediaLibraries } from '../../../lib/media.ts';
+import { profileStaticPaths } from '../../../lib/routes.ts';
+
+export const getStaticPaths = () =>
+  profileStaticPaths().flatMap(({ params, props }) =>
+    (['music', 'social'] as const)
+      .filter((page) => hasPage(props.profile, page))
+      .map((page) => ({
+        params: { ...params, page },
+        props: { ...props, page },
+      })),
+  );
+
+interface Props {
+  lang: Language;
+  profile: Profile;
+  page: 'music' | 'social';
+}
+
+const { lang, profile, page } = Astro.props;
+const ui = getDictionary(lang);
+const social = page === 'social';
+const rows = social ? getSocialRows(profile) : getMusicRows(profile);
+const sources = social ? getSocialSources(profile) : getMusicSources(profile);
+---
+
+<AppLayout
+  lang={lang}
+  profile={profile}
+  page={page}
+  title={`${ui.nav[page]} - ${profile.name}`}
+  description={localize(profile.meta[page], lang)}
+>
+  <MusicBanner
+    lang={lang}
+    ui={ui}
+    library={mediaLibraries[profile.id]}
+    heading={ui.nav[page]}
+    lead={ui[page].lead}
+    rows={rows}
+    sources={sources}
+  />
+
+  {sources.length > 0 && (
+    <SourceFilter
+      lang={lang}
+      profile={profile}
+      page={page}
+      ui={ui}
+      sources={sources}
+    />
+  )}
+
+  <MediaTable
+    surface={page}
+    rows={rows}
+    profile={profile}
+    lang={lang}
+    ui={ui}
+    heading={ui.nav[page]}
+  />
+</AppLayout>

@@ -1,6 +1,6 @@
-import type { Profile, ProfileId } from '../data/types.ts';
+import type { PageId, Profile } from '../data/types.ts';
 import { displayTitle, tidyTitle } from './display-title.ts';
-import { getProfileMedia, type MediaItem, type MediaSource } from './media.ts';
+import { mediaLibraries, type MediaItem, type MediaSource } from './media.ts';
 
 export type SocialSource = 'tiktok' | 'instagram';
 export type MusicSource = 'youtube' | 'soundcloud';
@@ -14,30 +14,22 @@ export interface LibraryRow {
   readonly durationSeconds: number | null;
   readonly thumbnail: string | null;
   readonly url: string | null;
-  readonly videoId: string | null;
   readonly playable: boolean;
 }
 
-function embeddable(item: MediaItem): boolean {
-  return (
-    item.playback === 'youtube-embed' || item.playback === 'soundcloud-widget'
-  );
-}
-
-function fromMedia(profileId: ProfileId, item: MediaItem): LibraryRow {
+function fromMedia(profile: Profile, item: MediaItem): LibraryRow {
   return {
     id: item.id,
     source: item.source,
     title:
       item.source === 'youtube' || item.source === 'soundcloud'
-        ? displayTitle(profileId, item.title)
+        ? displayTitle(profile.name, item.title)
         : tidyTitle(item.title),
     publishedAt: item.publishedAt,
     durationSeconds: item.durationSeconds,
-    thumbnail: item.thumbnail?.url ?? null,
+    thumbnail: item.thumbnail,
     url: item.url,
-    videoId: item.videoId ?? null,
-    playable: embeddable(item),
+    playable: item.playback !== 'external',
   };
 }
 
@@ -50,19 +42,18 @@ export function getMusicRows(profile: Profile): readonly LibraryRow[] {
     durationSeconds: track.durationSeconds,
     thumbnail: null,
     url: null,
-    videoId: null,
     playable: true,
   }));
 
-  const streams = getProfileMedia(profile.id)
-    .items.filter(embeddable)
-    .map((item) => fromMedia(profile.id, item));
+  const streams = mediaLibraries[profile.id].items
+    .filter((item) => item.playback !== 'external')
+    .map((item) => fromMedia(profile, item));
 
   return [...local, ...streams];
 }
 
 export function getMusicSources(profile: Profile): readonly MusicSource[] {
-  const rows = getProfileMedia(profile.id).items;
+  const rows = mediaLibraries[profile.id].items;
   return (['youtube', 'soundcloud'] as const).filter(
     (source) =>
       profile.platforms.some((platform) => platform.id === source) ||
@@ -70,19 +61,19 @@ export function getMusicSources(profile: Profile): readonly MusicSource[] {
   );
 }
 
-export function getSocialRows(profileId: ProfileId): readonly LibraryRow[] {
-  return getProfileMedia(profileId)
-    .items.filter(
-      (item) => item.source === 'tiktok' || item.source === 'instagram',
-    )
-    .map((item) => fromMedia(profileId, item));
+export function getSocialRows(profile: Profile): readonly LibraryRow[] {
+  return mediaLibraries[profile.id].items
+    .filter((item) => item.source === 'tiktok' || item.source === 'instagram')
+    .map((item) => fromMedia(profile, item));
 }
 
-export function getSocialSources(
-  profileId: ProfileId,
-): readonly SocialSource[] {
-  const rows = getSocialRows(profileId);
+export function getSocialSources(profile: Profile): readonly SocialSource[] {
+  const rows = getSocialRows(profile);
   return (['tiktok', 'instagram'] as const).filter((source) =>
     rows.some((row) => row.source === source),
   );
+}
+
+export function hasPage(profile: Profile, page: PageId): boolean {
+  return page !== 'social' || getSocialSources(profile).length > 0;
 }

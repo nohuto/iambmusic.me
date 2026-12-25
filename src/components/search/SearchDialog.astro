@@ -1,16 +1,16 @@
 ---
-import type { Language, ProfileId, UiDictionary } from '../../data/types.ts';
+import type { Language, Profile, UiDictionary } from '../../data/types.ts';
 import { routePath } from '../../lib/routes.ts';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   ui: UiDictionary;
 }
 
 const { lang, profile, ui } = Astro.props;
-const musicPath = routePath(lang, profile, 'music');
+const musicPath = routePath(lang, profile.id, 'music');
 ---
 
 <dialog

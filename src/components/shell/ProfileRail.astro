@@ -4,46 +4,28 @@ import type {
   Language,
   PageId,
   Profile,
-  ProfileId,
   UiDictionary,
 } from '../../data/types.ts';
-import type { MusicSource, SocialSource } from '../../lib/library.ts';
 import { routePath } from '../../lib/routes.ts';
 import Icon from '../ui/Icon.astro';
 import PanelNav from './PanelNav.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
-  activeProfile: Profile;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
-  musicSources?: readonly MusicSource[];
-  socialSources?: readonly SocialSource[];
 }
 
-const {
-  lang,
-  profile,
-  activeProfile,
-  page,
-  ui,
-  musicSources = [],
-  socialSources = [],
-} = Astro.props;
+const { lang, profile, page, ui } = Astro.props;
 ---
 
-<div class="rail">
+<aside class="rail">
   <div class="inner">
     <div class="identity">
-      <a class="mark" href={routePath(lang, profile, 'home')}>
-        <Image
-          src={activeProfile.images.logo}
-          alt=""
-          width={34}
-          densities={[1, 2, 3]}
-        />
-        <span>{activeProfile.shortName}</span>
+      <a class="mark" href={routePath(lang, profile.id, 'home')}>
+        <Image src={profile.logo} alt="" width={34} densities={[1, 2, 3]} />
+        <span>{profile.shortName}</span>
       </a>
 
       <button
@@ -64,11 +46,9 @@ const {
       page={page}
       ui={ui}
       variant="rail"
-      musicSources={musicSources}
-      socialSources={socialSources}
     />
   </div>
-</div>
+</aside>
 
 <style>
   .rail {
@@ -92,7 +72,7 @@ const {
       display: grid;
       grid-template-rows: auto 1fr;
       gap: var(--space-5);
-      inline-size: calc(var(--rail-size) - var(--rule));
+      inline-size: calc(var(--rail-width) - var(--rule));
       block-size: 100%;
       padding: var(--space-5) var(--space-3)
         calc(var(--footer-height) + var(--space-5));

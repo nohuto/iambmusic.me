@@ -4,21 +4,19 @@ import { formatDate } from '../../lib/dates.ts';
 import { Image } from 'astro:assets';
 import type { Language, Profile, UiDictionary } from '../../data/types.ts';
 import type { LibraryRow, LibrarySource } from '../../lib/library.ts';
-import { routePath } from '../../lib/routes.ts';
+import { absoluteUrl, routePath } from '../../lib/routes.ts';
 import { sourceIcons, sourceNames } from '../../lib/sources.ts';
-import { watchUrl } from '../../lib/youtube.ts';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
   row: LibraryRow;
-  position: number;
   eager?: boolean;
   profile: Profile;
   lang: Language;
   ui: UiDictionary;
 }
 
-const { row, position, eager, profile, lang, ui } = Astro.props;
+const { row, eager, profile, lang, ui } = Astro.props;
 
 const glyphs = {
   ...sourceIcons,
@@ -36,14 +34,12 @@ const length =
     ? '-'
     : formatClock(row.durationSeconds);
 const released = row.publishedAt ? formatDate(lang, row.publishedAt) : '-';
-const watch = row.videoId ? watchUrl(row.videoId) : null;
 const thumbnailSet =
   row.thumbnail?.startsWith('https://i1.sndcdn.com/') &&
   row.thumbnail.endsWith('-large.jpg')
     ? `${row.thumbnail} 1x, ${row.thumbnail.replace('-large.', '-t200x200.')} 2x`
     : undefined;
-const sourceLink = row.source === 'youtube' ? watch : row.url;
-const share = `${new URL(routePath(lang, profile.id, 'music'), Astro.site ?? 'https://iambmusic.me').href}?focus=${encodeURIComponent(row.id)}`;
+const share = `${absoluteUrl(routePath(lang, profile.id, 'music'), Astro.site)}?focus=${encodeURIComponent(row.id)}`;
 const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
 ---
 
@@ -61,9 +57,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
       data-pause={ui.player.pause}
       aria-label={ui.player.play}
     >
-      <span class="index" data-row-index aria-hidden="true">
-        {position}
-      </span>
+      <span class="index" aria-hidden="true" />
       <span data-row-icon="play">
         <Icon name="play" weight="fill" size="0.95rem" />
       </span>
@@ -81,9 +75,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
       aria-label={ui.music.openExternal}
       target="_blank"
     >
-      <span class="index" data-row-index aria-hidden="true">
-        {position}
-      </span>
+      <span class="index" aria-hidden="true" />
       <span data-row-icon="open">
         <Icon name="arrow-square-out" size="0.95rem" />
       </span>
@@ -110,12 +102,7 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
             decoding="async"
           />
         ) : (
-          <Image
-            src={profile.images.logo}
-            alt=""
-            width={54}
-            densities={[1, 2, 3]}
-          />
+          <Image src={profile.logo} alt="" width={54} densities={[1, 2, 3]} />
         )}
       </span>
       <span class="titles">
@@ -134,8 +121,8 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
     <span class="length">{length}</span>
   </button>
 
-  {sourceLink ? (
-    <a class="source source-link" href={sourceLink} target="_blank">
+  {row.url ? (
+    <a class="source source-link" href={row.url} target="_blank">
       <Icon name={glyphs[row.source]} size="1rem" />
       <span>{names[row.source]}</span>
     </a>
@@ -164,9 +151,9 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
               {ui.music.addToQueue}
             </button>
           </li>
-          {sourceLink && (
+          {row.url && (
             <li>
-              <a href={sourceLink} target="_blank">
+              <a href={row.url} target="_blank">
                 {row.source === 'youtube'
                   ? ui.music.openYouTube
                   : ui.music.openSoundCloud}
@@ -303,7 +290,6 @@ const menuId = `row-menu-${row.id.replace(/[^A-Za-z0-9]/g, '-')}`;
   }
 
   .overflow {
-    position: relative;
     grid-column: -2 / -1;
     grid-row: 1;
   }

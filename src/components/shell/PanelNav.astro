@@ -1,75 +1,70 @@
 ---
-import { navigation } from '../../data/navigation.ts';
 import type {
   Language,
   PageId,
-  ProfileId,
+  Profile,
   UiDictionary,
 } from '../../data/types.ts';
-import type { MusicSource, SocialSource } from '../../lib/library.ts';
+import {
+  getMusicSources,
+  getSocialSources,
+  hasPage,
+} from '../../lib/library.ts';
+import type { MediaSource } from '../../lib/media.ts';
 import { routePath } from '../../lib/routes.ts';
 import { sourceIcons, sourceNames } from '../../lib/sources.ts';
-import Icon from '../ui/Icon.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
   variant: 'rail' | 'bar';
-  musicSources?: readonly MusicSource[];
-  socialSources?: readonly SocialSource[];
 }
 
-const {
-  lang,
-  profile,
-  page,
-  ui,
-  variant,
-  musicSources = [],
-  socialSources = [],
-} = Astro.props;
-
-const icons = {
-  home: 'house',
-  music: 'music-notes',
-  social: 'share-network',
-  about: 'user-square',
-  contact: 'envelope-simple',
-} as const satisfies Record<PageId, string>;
+const { lang, profile, page, ui, variant } = Astro.props;
 
 const rail = variant === 'rail';
-const railMusicSources = (['soundcloud', 'youtube'] as const).filter((source) =>
-  musicSources.includes(source),
-);
+const items: readonly {
+  page: PageId;
+  icon: IconName;
+  sources?: readonly MediaSource[];
+}[] = [
+  { page: 'home', icon: 'house' },
+  {
+    page: 'music',
+    icon: 'music-notes',
+    sources: getMusicSources(profile).toReversed(),
+  },
+  {
+    page: 'social',
+    icon: 'share-network',
+    sources: getSocialSources(profile),
+  },
+  { page: 'about', icon: 'user-square' },
+  { page: 'contact', icon: 'envelope-simple' },
+];
 ---
 
 <nav class={`panel-nav panel-nav-${variant}`} aria-label={ui.navigationLabel}>
   {rail && <p class="group-label">{ui.shell.groupMenu}</p>}
 
   <ul>
-    {navigation.map((item) => {
-      const sources =
-        item.page === 'music'
-          ? railMusicSources
-          : item.page === 'social'
-            ? socialSources
-            : [];
+    {items.map((item) => {
+      if (!hasPage(profile, item.page)) return null;
+      const sources = (rail && item.sources) || [];
       const sourceListId = `${item.page}-sources`;
       return (
         <li>
           <div class="row">
             <a
-              href={routePath(lang, profile, item.page)}
-              data-tip={ui.nav[item.labelKey]}
-              data-source-root={
-                rail && sources.length > 0 ? item.page : undefined
-              }
+              href={routePath(lang, profile.id, item.page)}
+              data-tip={ui.nav[item.page]}
               aria-current={item.page === page ? 'page' : undefined}
             >
               <span class="indicator" aria-hidden="true" />
-              <Icon name={icons[item.page]} size="1.25rem" />
+              <Icon name={item.icon} size="1.25rem" />
               <span
                 class="label"
                 aria-hidden={
@@ -80,41 +75,34 @@ const railMusicSources = (['soundcloud', 'youtube'] as const).filter((source) =>
               >
                 {variant === 'bar' && item.page === 'social'
                   ? ui.nav.socialShort
-                  : ui.nav[item.labelKey]}
+                  : ui.nav[item.page]}
               </span>
               {variant === 'bar' && item.page === 'social' && (
                 <span class="sr-only">{ui.nav.social}</span>
               )}
             </a>
 
-            {rail && sources.length > 0 && (
+            {sources.length > 0 && (
               <button
                 class="disclosure icon-action"
                 type="button"
                 data-source-disclosure={item.page}
-                data-expand={ui.shell.expandSources}
-                data-collapse={ui.shell.collapseSources}
                 aria-controls={sourceListId}
                 aria-expanded="true"
-                aria-label={ui.shell.collapseSources}
+                aria-label={ui.shell.sources}
               >
-                <span class="caret" data-caret="down">
-                  <Icon name="caret-down" size="0.9rem" />
-                </span>
-                <span class="caret" data-caret="right">
-                  <Icon name="caret-right" size="0.9rem" />
-                </span>
+                <Icon name="caret-down" size="0.9rem" />
               </button>
             )}
           </div>
 
-          {rail && sources.length > 0 && (
+          {sources.length > 0 && (
             <div class="sources" id={sourceListId}>
               <ul>
                 {sources.map((source) => (
                   <li>
                     <a
-                      href={`${routePath(lang, profile, item.page)}?source=${source}`}
+                      href={`${routePath(lang, profile.id, item.page)}?source=${source}`}
                       data-source-link={source}
                     >
                       <span class="indicator" aria-hidden="true" />
@@ -196,8 +184,14 @@ const railMusicSources = (['soundcloud', 'youtube'] as const).filter((source) =>
     block-size: 1.15rem;
   }
 
-  .panel-nav-rail a[aria-current] .indicator {
+  a[aria-current] .indicator {
     background: var(--ink);
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current] .indicator {
+      background: Highlight;
+    }
   }
 
   .disclosure {
@@ -215,24 +209,11 @@ const railMusicSources = (['soundcloud', 'youtube'] as const).filter((source) =>
     color: var(--legend);
   }
 
-  .caret {
-    grid-area: 1 / 1;
-    display: none;
-  }
-
-  .disclosure[aria-expanded='true'] [data-caret='down'],
-  .disclosure[aria-expanded='false'] [data-caret='right'] {
-    display: block;
-  }
-
-  .sources {
-    display: grid;
-    grid-template-rows: 1fr;
+  .disclosure[aria-expanded='false'] {
+    rotate: -90deg;
   }
 
   .sources ul {
-    min-block-size: 0;
-    overflow-y: clip;
     margin-inline-start: var(--space-5);
   }
 
@@ -281,9 +262,5 @@ const railMusicSources = (['soundcloud', 'youtube'] as const).filter((source) =>
   .panel-nav-bar .indicator {
     inline-size: 1.25rem;
     block-size: 2px;
-  }
-
-  .panel-nav-bar a[aria-current] .indicator {
-    background: var(--ink);
   }
 </style>

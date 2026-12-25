@@ -1,83 +1,58 @@
-import type { Profile, ProfileId } from '../data/types.ts';
+import type { Profile } from '../data/types.ts';
 import { displayTitle } from './display-title.ts';
-import { getProfileMedia } from './media.ts';
+import { mediaLibraries, type MediaItem } from './media.ts';
+
+interface PlayableStream {
+  readonly id: string;
+  readonly title: string;
+  readonly url: string;
+  readonly thumbnail: string | null;
+  readonly durationSeconds: number | null;
+}
 
 export interface PlayableTrack {
   readonly kind: 'local';
   readonly id: string;
   readonly title: string;
   readonly durationSeconds: number;
-  readonly sources: readonly { src: string; mimeType: string }[];
+  readonly src: string;
 }
 
-export interface PlayableVideo {
+export interface PlayableVideo extends PlayableStream {
   readonly kind: 'youtube';
-  readonly id: string;
-  readonly title: string;
   readonly videoId: string;
-  readonly url: string;
-  readonly thumbnail: string | null;
-  readonly durationSeconds: number | null;
 }
 
-export interface PlayableSoundCloud {
+export interface PlayableSoundCloud extends PlayableStream {
   readonly kind: 'soundcloud';
-  readonly id: string;
-  readonly title: string;
-  readonly url: string;
-  readonly thumbnail: string | null;
-  readonly durationSeconds: number | null;
 }
 
 export type Playable = PlayableTrack | PlayableVideo | PlayableSoundCloud;
 
-export function getPlayables(
-  profile: Profile,
-  profileId: ProfileId,
-): Playable[] {
-  const local: PlayableTrack[] = profile.tracks.map((track) => ({
-    kind: 'local',
-    id: `local:${track.id}`,
-    title: track.title,
-    durationSeconds: track.durationSeconds,
-    sources: track.sources.map((source) => ({
-      src: source.src,
-      mimeType: source.mimeType,
+export function getPlayables(profile: Profile): Playable[] {
+  const { items } = mediaLibraries[profile.id];
+  const stream = (item: MediaItem): PlayableStream => ({
+    id: item.id,
+    title: displayTitle(profile.name, item.title),
+    url: item.url,
+    thumbnail: item.thumbnail,
+    durationSeconds: item.durationSeconds,
+  });
+  return [
+    ...profile.tracks.map((track) => ({
+      ...track,
+      kind: 'local' as const,
+      id: `local:${track.id}`,
     })),
-  }));
-
-  const media = getProfileMedia(profileId).items;
-  const videos: PlayableVideo[] = media.flatMap((item) =>
-    item.source === 'youtube' &&
-    item.playback === 'youtube-embed' &&
-    item.videoId
-      ? [
-          {
-            kind: 'youtube',
-            id: item.id,
-            title: displayTitle(profileId, item.title),
-            videoId: item.videoId,
-            url: item.url,
-            thumbnail: item.thumbnail?.url ?? null,
-            durationSeconds: item.durationSeconds,
-          } as const,
-        ]
-      : [],
-  );
-
-  const soundcloud: PlayableSoundCloud[] = media
-    .filter(
-      (item) =>
-        item.source === 'soundcloud' && item.playback === 'soundcloud-widget',
-    )
-    .map((item) => ({
-      kind: 'soundcloud',
-      id: item.id,
-      title: displayTitle(profileId, item.title),
-      url: item.url,
-      thumbnail: item.thumbnail?.url ?? null,
-      durationSeconds: item.durationSeconds,
-    }));
-
-  return [...local, ...videos, ...soundcloud];
+    ...items
+      .filter((item) => item.playback === 'youtube-embed')
+      .map((item) => ({
+        ...stream(item),
+        kind: 'youtube' as const,
+        videoId: item.videoId ?? '',
+      })),
+    ...items
+      .filter((item) => item.playback === 'soundcloud-widget')
+      .map((item) => ({ ...stream(item), kind: 'soundcloud' as const })),
+  ];
 }

@@ -2,7 +2,7 @@
 import type {
   Language,
   PageId,
-  ProfileId,
+  Profile,
   UiDictionary,
 } from '../../data/types.ts';
 import type { MediaSource } from '../../lib/media.ts';
@@ -12,14 +12,14 @@ import Icon from '../ui/Icon.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
   sources: readonly MediaSource[];
 }
 
 const { lang, profile, page, ui, sources } = Astro.props;
-const base = routePath(lang, profile, page);
+const base = routePath(lang, profile.id, page);
 ---
 
 <nav class="sources" aria-label={ui.music.filterLabel}>

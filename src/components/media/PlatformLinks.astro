@@ -8,11 +8,6 @@ interface Props {
 
 const { platforms, ui } = Astro.props;
 
-const resolve = (platform: PlatformLink) => ({
-  ...platform,
-  mark: `/icons/platforms/${platform.id}.svg`,
-});
-
 const groups = [
   { id: 'listening', heading: ui.sections.listeningPlatforms },
   { id: 'social', heading: ui.sections.socialPlatforms },
@@ -25,9 +20,7 @@ const groups = [
   </header>
 
   {groups.map((group) => {
-    const entries = platforms
-      .filter((p) => p.category === group.id)
-      .map(resolve);
+    const entries = platforms.filter((p) => p.category === group.id);
     return entries.length === 0 ? null : (
       <div class="group">
         <h3>{group.heading}</h3>
@@ -37,7 +30,7 @@ const groups = [
               <a href={platform.url} target="_blank">
                 <img
                   class="mark"
-                  src={platform.mark}
+                  src={`/icons/platforms/${platform.id}.svg`}
                   alt=""
                   width="18"
                   height="18"

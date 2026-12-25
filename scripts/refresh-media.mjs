@@ -1,24 +1,16 @@
-import {
-  access,
-  copyFile,
-  mkdir,
-  readdir,
-  readFile,
-  rename,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { access, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { isIsoTimestamp, toIsoTimestamp } from './timestamps.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { fetchJson, isIsoTimestamp, toIsoTimestamp } from './util.mjs';
+import { fetchInstagram, fetchTikTok } from './refresh-social.mjs';
+import {
+  createSoundCloudRequest,
+  fetchSoundCloud,
+} from './refresh-soundcloud.mjs';
 
 const API_ROOT = 'https://www.googleapis.com/youtube/v3';
 const PAGE_SIZE = 50;
-const STATUS_BATCH = 50;
-const HOME_COUNT = 5;
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
-const HANDLE_PATTERN = /^@[A-Za-z0-9_.-]{3,30}$/;
-const CHANNEL_ID_PATTERN = /^UC[A-Za-z0-9_-]{22}$/;
 const THUMBNAIL_PREFERENCE = [
   'medium',
   'high',
@@ -28,38 +20,18 @@ const THUMBNAIL_PREFERENCE = [
 ];
 const KNOWN_PROFILES = ['aimb', 'iamb'];
 
-const projectRoot = new URL('../', import.meta.url);
-const channelsPath = new URL('src/data/media-channels.json', projectRoot);
-const defaultOutputDir = new URL('src/data/generated/media/', projectRoot);
-const coverRoot = new URL('public/media/', projectRoot);
+const root = path.resolve(import.meta.dirname, '..');
+const channelsPath = path.join(root, 'src/data/media-channels.json');
+const mediaDir = path.join(root, 'src/data/generated/media');
+const coverRoot = path.join(root, 'public/media');
 
-function createRequest(apiKey, fetchImpl = fetch) {
-  return async function request(resource, params) {
+function createRequest(apiKey) {
+  return function request(resource, params) {
     const url = new URL(`${API_ROOT}/${resource}`);
     for (const [key, value] of Object.entries(params))
       url.searchParams.set(key, String(value));
     url.searchParams.set('key', apiKey);
-
-    let response;
-    try {
-      response = await fetchImpl(url);
-    } catch (error) {
-      throw new Error(`youtube ${resource}: network request failed`, {
-        cause: error,
-      });
-    }
-    if (!response.ok) {
-      throw new Error(
-        `youtube ${resource}: request rejected with HTTP ${response.status}`,
-      );
-    }
-    try {
-      return await response.json();
-    } catch (error) {
-      throw new Error(`youtube ${resource}: response was not valid JSON`, {
-        cause: error,
-      });
-    }
+    return fetchJson(`youtube ${resource}`, url);
   };
 }
 
@@ -79,71 +51,6 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function validateChannels(channels) {
-  assert(
-    isPlainObject(channels),
-    'channel identity invalid: file is not an object',
-  );
-  const actual = Object.keys(channels).sort();
-  assert(
-    actual.length === KNOWN_PROFILES.length &&
-      actual.every((id, i) => id === KNOWN_PROFILES[i]),
-    `channel identity invalid: expected exactly ${KNOWN_PROFILES.join(', ')}, found ${actual.join(', ') || 'nothing'}`,
-  );
-
-  for (const [profileId, channel] of Object.entries(channels)) {
-    assert(
-      isPlainObject(channel),
-      `channel identity invalid: ${profileId} is not an object`,
-    );
-    const unexpected = Object.keys(channel).filter(
-      (key) => !['youtube', 'soundcloud', 'instagram', 'tiktok'].includes(key),
-    );
-    assert(
-      unexpected.length === 0,
-      `channel identity invalid: ${profileId} has unexpected fields ${unexpected.join(', ')}`,
-    );
-
-    const youtube = channel.youtube;
-    assert(
-      isPlainObject(youtube),
-      `channel identity invalid: ${profileId} has no youtube identity`,
-    );
-    assert(
-      Object.keys(youtube).every((key) =>
-        ['handle', 'channelId'].includes(key),
-      ),
-      `channel identity invalid: ${profileId} youtube has unexpected fields`,
-    );
-    assert(
-      typeof youtube.handle === 'string' && HANDLE_PATTERN.test(youtube.handle),
-      `channel identity invalid: ${profileId} has an invalid handle`,
-    );
-    assert(
-      youtube.channelId === undefined ||
-        (typeof youtube.channelId === 'string' &&
-          CHANNEL_ID_PATTERN.test(youtube.channelId)),
-      `channel identity invalid: ${profileId} has an invalid channel id`,
-    );
-
-    for (const social of ['instagram', 'tiktok']) {
-      assert(
-        channel[social] === undefined ||
-          /^[A-Za-z0-9_.]{2,30}$/.test(channel[social]),
-        `channel identity invalid: ${profileId} has an invalid ${social} handle`,
-      );
-    }
-    assert(
-      channel.soundcloud === undefined ||
-        /^https:\/\/soundcloud\.com\/[A-Za-z0-9_-]+\/?$/.test(
-          channel.soundcloud,
-        ),
-      `channel identity invalid: ${profileId} has an invalid soundcloud URL`,
-    );
-  }
-  return channels;
-}
-
 function youtubeItems(resource, data) {
   assert(
     Array.isArray(data?.items) && data.items.every(isPlainObject),
@@ -152,13 +59,10 @@ function youtubeItems(resource, data) {
   return data.items;
 }
 
-async function resolveUploadsPlaylist(channel, request) {
-  const selector = channel.channelId
-    ? { id: channel.channelId }
-    : { forHandle: channel.handle };
+async function resolveUploadsPlaylist(channelId, request) {
   const data = await request('channels', {
     part: 'contentDetails',
-    ...selector,
+    id: channelId,
   });
   const items = youtubeItems('channels', data);
   const uploads = items[0]?.contentDetails?.relatedPlaylists?.uploads;
@@ -211,8 +115,8 @@ function parseIsoDuration(value) {
 
 async function fetchVideoDetails(videoIds, request) {
   const details = new Map();
-  for (let start = 0; start < videoIds.length; start += STATUS_BATCH) {
-    const batch = videoIds.slice(start, start + STATUS_BATCH);
+  for (let start = 0; start < videoIds.length; start += PAGE_SIZE) {
+    const batch = videoIds.slice(start, start + PAGE_SIZE);
     const data = await request('videos', {
       part: 'status,contentDetails',
       id: batch.join(','),
@@ -237,20 +141,8 @@ async function fetchVideoDetails(videoIds, request) {
 
 function pickThumbnail(thumbnails) {
   if (!thumbnails || typeof thumbnails !== 'object') return null;
-  for (const size of THUMBNAIL_PREFERENCE) {
-    const candidate = thumbnails[size];
-    if (
-      typeof candidate?.url === 'string' &&
-      Number.isInteger(candidate.width) &&
-      Number.isInteger(candidate.height)
-    ) {
-      return {
-        url: candidate.url,
-        width: candidate.width,
-        height: candidate.height,
-      };
-    }
-  }
+  for (const size of THUMBNAIL_PREFERENCE)
+    if (typeof thumbnails[size]?.url === 'string') return thumbnails[size].url;
   return null;
 }
 
@@ -287,19 +179,8 @@ function countBySource(items) {
   return counts;
 }
 
-function selectLatestMusic(items, limit = HOME_COUNT) {
-  return items
-    .filter(
-      (item) =>
-        item.playback === 'youtube-embed' ||
-        item.playback === 'soundcloud-widget',
-    )
-    .slice(0, limit);
-}
-
 const SOURCES = ['youtube', 'soundcloud', 'instagram', 'tiktok'];
 const ITEM_KEYS = [
-  'discoveredAt',
   'durationSeconds',
   'id',
   'playback',
@@ -310,30 +191,15 @@ const ITEM_KEYS = [
   'url',
 ];
 
-const canonical = (item) =>
-  JSON.stringify(
-    Object.keys(item)
-      .sort()
-      .map((key) => [key, item[key]]),
-  );
-
-function sameItems(before, after) {
-  return (
-    before.length === after.length &&
-    before.every((item, at) => canonical(item) === canonical(after[at]))
-  );
-}
-
 function validateMedia(feed, profileId) {
   const invalid = (message) =>
     assert(false, `generated media invalid: ${message}`);
   if (!isPlainObject(feed)) invalid('feed is not an object');
-  if (!hasExactKeys(feed, ['generatedAt', 'items', 'profile', 'refreshedAt'])) {
+  if (!hasExactKeys(feed, ['items', 'profile', 'refreshedAt'])) {
     invalid('feed has unexpected keys');
   }
   if (feed.profile !== profileId)
     invalid(`feed belongs to ${feed.profile}, expected ${profileId}`);
-  if (!isIsoTimestamp(feed.generatedAt)) invalid('generatedAt is not ISO');
   if (!isPlainObject(feed.refreshedAt)) invalid('refreshedAt is missing');
   for (const [source, stamp] of Object.entries(feed.refreshedAt)) {
     if (!SOURCES.includes(source))
@@ -347,15 +213,9 @@ function validateMedia(feed, profileId) {
   let previous = Number.POSITIVE_INFINITY;
   for (const item of feed.items) {
     if (!isPlainObject(item)) invalid('item is not an object');
-    const keys = Object.keys(item)
-      .filter((key) => key !== 'videoId')
-      .sort();
-    if (
-      keys.length !== ITEM_KEYS.length ||
-      keys.some((key, i) => key !== ITEM_KEYS[i])
-    ) {
+    const { videoId, ...rest } = item;
+    if (!hasExactKeys(rest, ITEM_KEYS))
       invalid(`item ${item.id} has unexpected keys`);
-    }
     if (!SOURCES.includes(item.source))
       invalid(`unknown source: ${item.source}`);
     if (!String(item.id).startsWith(`${item.source}:`))
@@ -366,7 +226,6 @@ function validateMedia(feed, profileId) {
       invalid('title is empty');
     if (!/^https:\/\//.test(item.url)) invalid(`url is not https: ${item.id}`);
     if (!isIsoTimestamp(item.publishedAt)) invalid(`publishedAt: ${item.id}`);
-    if (!isIsoTimestamp(item.discoveredAt)) invalid(`discoveredAt: ${item.id}`);
     if (
       item.durationSeconds !== null &&
       !(Number.isFinite(item.durationSeconds) && item.durationSeconds >= 0)
@@ -374,8 +233,7 @@ function validateMedia(feed, profileId) {
       invalid(`durationSeconds: ${item.id}`);
     }
     if (item.source === 'youtube') {
-      if (!VIDEO_ID_PATTERN.test(item.videoId ?? ''))
-        invalid(`videoId: ${item.id}`);
+      if (!VIDEO_ID_PATTERN.test(videoId ?? '')) invalid(`videoId: ${item.id}`);
       if (!['youtube-embed', 'external'].includes(item.playback))
         invalid(`playback: ${item.id}`);
     } else if (item.source === 'soundcloud') {
@@ -387,15 +245,11 @@ function validateMedia(feed, profileId) {
       if ('videoId' in item) invalid(`${item.id} must not carry a videoId`);
       if (item.playback !== 'external') invalid(`playback: ${item.id}`);
     }
-    if (item.thumbnail !== null) {
-      if (!isPlainObject(item.thumbnail)) invalid(`thumbnail: ${item.id}`);
-      if (!hasExactKeys(item.thumbnail, ['height', 'url', 'width'])) {
-        invalid(`thumbnail keys: ${item.id}`);
-      }
-      if (!/^(https:\/\/|\/media\/)/.test(item.thumbnail.url)) {
-        invalid(`thumbnail url: ${item.id}`);
-      }
-    }
+    if (
+      item.thumbnail !== null &&
+      !/^(https:\/\/|\/media\/)/.test(item.thumbnail)
+    )
+      invalid(`thumbnail: ${item.id}`);
 
     const published = Date.parse(item.publishedAt);
     if (published > previous) invalid('items are not newest first');
@@ -404,29 +258,17 @@ function validateMedia(feed, profileId) {
   return feed;
 }
 
-function mergeSource(
-  previousItems,
-  incoming,
-  source,
-  now,
-  { keepMissing = false } = {},
-) {
-  if (incoming.length === 0) return previousItems;
-
+function mergeSource(previousItems, incoming, source) {
   const others = previousItems.filter((item) => item.source !== source);
   const existing = previousItems.filter((item) => item.source === source);
   const byId = new Map(existing.map((item) => [item.id, item]));
 
-  const merged = incoming.map((item) => {
-    const before = byId.get(item.id);
-    return {
-      ...item,
-      thumbnail: item.thumbnail ?? before?.thumbnail ?? null,
-      discoveredAt: before?.discoveredAt ?? now,
-    };
-  });
+  const merged = incoming.map((item) => ({
+    ...item,
+    thumbnail: item.thumbnail ?? byId.get(item.id)?.thumbnail ?? null,
+  }));
 
-  if (keepMissing) {
+  if (source === 'instagram' || source === 'tiktok') {
     const seen = new Set(merged.map((item) => item.id));
     merged.push(...existing.filter((item) => !seen.has(item.id)));
   }
@@ -436,8 +278,8 @@ function mergeSource(
   );
 }
 
-async function buildYouTubeItems(channel, request) {
-  const playlistId = await resolveUploadsPlaylist(channel, request);
+async function buildYouTubeItems(channelId, request) {
+  const playlistId = await resolveUploadsPlaylist(channelId, request);
   const candidates = normalizeCandidates(
     await fetchCandidates(playlistId, request),
   );
@@ -459,7 +301,6 @@ async function buildYouTubeItems(channel, request) {
       url: `https://www.youtube.com/watch?v=${video.videoId}`,
       title: video.title,
       publishedAt: video.publishedAt,
-      discoveredAt: video.publishedAt,
       durationSeconds: detail.durationSeconds,
       thumbnail: video.thumbnail,
       videoId: video.videoId,
@@ -468,383 +309,127 @@ async function buildYouTubeItems(channel, request) {
   }
   if (items.length === 0)
     throw new Error('youtube videos: every candidate is private or missing');
-  return items.sort(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
-  );
+  return items;
 }
 
-async function readChannels(source = channelsPath) {
-  return validateChannels(JSON.parse(await readFile(source, 'utf8')));
+async function readMedia(profileId) {
+  const file = path.join(mediaDir, `${profileId}.json`);
+  return validateMedia(JSON.parse(await readFile(file, 'utf8')), profileId);
 }
 
-async function readMedia(profileId, outputDir = defaultOutputDir) {
-  const file = path.join(fileURLToPath(outputDir), `${profileId}.json`);
-  return JSON.parse(await readFile(file, 'utf8'));
+async function writeMedia(feed) {
+  const file = path.join(mediaDir, `${feed.profile}.json`);
+  await writeFile(`${file}.tmp`, `${JSON.stringify(feed, null, 2)}\n`);
+  await rename(`${file}.tmp`, file);
 }
 
-async function fileExists(target) {
+async function refreshSource(feed, source, load, now, failures) {
+  const label = `${feed.profile} ${source}`;
+  let incoming = [];
   try {
-    await access(target);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const renameTarget = rename;
-
-async function replaceAtomically(directory, feeds, renameFile) {
-  const staged = [];
-  try {
-    for (const [profileId, feed] of feeds) {
-      const target = path.join(directory, `${profileId}.json`);
-      const entry = {
-        target,
-        temporary: `${target}.tmp`,
-        backup: `${target}.bak`,
-        existed: await fileExists(target),
-        replaced: false,
-      };
-      staged.push(entry);
-      if (entry.existed) await copyFile(target, entry.backup);
-      await writeFile(entry.temporary, `${JSON.stringify(feed, null, 2)}\n`);
-    }
-    for (const entry of staged) {
-      await renameFile(entry.temporary, entry.target);
-      entry.replaced = true;
-    }
+    incoming = await load();
   } catch (error) {
-    for (const entry of staged) {
-      if (!entry.replaced) continue;
-      if (entry.existed) await copyFile(entry.backup, entry.target);
-      else await rm(entry.target, { force: true });
-    }
-    throw error;
-  } finally {
-    await Promise.all(
-      staged.flatMap(({ temporary, backup }) => [
-        rm(temporary, { force: true }),
-        rm(backup, { force: true }),
-      ]),
-    );
+    if (source !== 'instagram') failures.push(error);
+    const cause = error.cause?.message;
+    console.warn(`${label}: ${error.message}${cause ? ` (${cause})` : ''}`);
   }
-}
-
-async function refreshAll({
-  channels,
-  request,
-  outputDir = defaultOutputDir,
-  now = new Date().toISOString(),
-  renameFile = renameTarget,
-}) {
-  validateChannels(channels);
-
-  const feeds = new Map();
-  const pending = new Map();
-  for (const [profileId, channel] of Object.entries(channels)) {
-    const previous = await readMedia(profileId, outputDir).catch(() => null);
-    const previousItems = previous?.items ?? [];
-    const incoming = await buildYouTubeItems(channel.youtube, request);
-
-    const items = mergeSource(previousItems, incoming, 'youtube', now);
-
-    if (previous && sameItems(previousItems, items)) {
-      feeds.set(profileId, validateMedia(previous, profileId));
-      continue;
-    }
-
-    const feed = {
-      profile: profileId,
-      generatedAt: now,
-      refreshedAt: { ...(previous?.refreshedAt ?? {}), youtube: now },
-      items,
-    };
-    feeds.set(profileId, validateMedia(feed, profileId));
-    pending.set(profileId, feeds.get(profileId));
-  }
-
-  const directory = fileURLToPath(outputDir);
-  await mkdir(directory, { recursive: true });
-  if (pending.size > 0) await replaceAtomically(directory, pending, renameFile);
-  return feeds;
-}
-
-async function validateGeneratedCache(outputDir = defaultOutputDir) {
-  const directory = fileURLToPath(outputDir);
-  const expected = KNOWN_PROFILES.map((profileId) => `${profileId}.json`);
-
-  let entries;
-  try {
-    entries = (await readdir(directory)).sort();
-  } catch {
-    throw new Error(
-      'generated cache invalid: the generated media directory does not exist',
-    );
-  }
-  assert(
-    entries.length === expected.length &&
-      entries.every((name, i) => name === expected[i]),
-    `generated cache invalid: expected exactly ${expected.join(', ')}, found ${entries.join(', ') || 'nothing'}`,
-  );
-
-  const summaries = [];
-  for (const name of expected) {
-    const profileId = name.slice(0, -'.json'.length);
-    let feed;
-    try {
-      feed = JSON.parse(await readFile(path.join(directory, name), 'utf8'));
-    } catch {
-      throw new Error(`generated cache invalid: ${name} is not valid JSON`);
-    }
-    validateMedia(feed, profileId);
-
-    for (const item of feed.items) {
-      const url = item.thumbnail?.url;
-      if (typeof url === 'string' && url.startsWith('/media/')) {
-        const cover = path.join(
-          fileURLToPath(coverRoot),
-          url.slice('/media/'.length),
-        );
-        assert(
-          await fileExists(cover),
-          `generated cache invalid: missing cover ${url}`,
-        );
-      }
-    }
-
-    const counts = countBySource(feed.items);
-    summaries.push({
-      profile: feed.profile,
-      items: feed.items.length,
-      counts,
-      home: selectLatestMusic(feed.items).length,
-    });
-  }
-  return summaries;
-}
-
-async function refreshSocialSources(
-  profileId,
-  channel,
-  feed,
-  now,
-  outputDir,
-  failures,
-) {
-  const { fetchInstagram, fetchTikTok } = await import('./refresh-social.mjs');
-  let items = feed.items;
-  const refreshedAt = { ...feed.refreshedAt };
-
-  for (const [source, fetcher, handle] of [
-    ['instagram', fetchInstagram, channel.instagram],
-    ['tiktok', fetchTikTok, channel.tiktok],
-  ]) {
-    if (!handle) continue;
-    const incoming = await fetcher(handle, now).catch((error) => {
-      if (source !== 'instagram') failures.push(error);
-      const cause = error.cause?.message;
-      console.warn(
-        `${profileId} ${source}: ${error.message}${cause ? ` (${cause})` : ''}`,
-      );
-      return [];
-    });
-    if (incoming.length === 0) {
-      console.warn(
-        `${profileId} ${source}: no usable records, keeping the previous cache`,
-      );
-      continue;
-    }
-    const merged = mergeSource(items, incoming, source, now, {
-      keepMissing: true,
-    });
-    if (sameItems(items, merged)) {
-      console.log(`${profileId} ${source}: unchanged`);
-      continue;
-    }
-    items = merged;
-    refreshedAt[source] = now;
-    console.log(`${profileId} ${source}: ${incoming.length} records`);
-  }
-
-  if (sameItems(feed.items, items)) return feed;
-
-  const next = validateMedia(
-    { ...feed, generatedAt: now, items, refreshedAt },
-    profileId,
-  );
-  await replaceAtomically(
-    fileURLToPath(outputDir),
-    new Map([[profileId, next]]),
-    renameTarget,
-  );
-  return next;
-}
-
-async function refreshSoundCloudSource(
-  profileId,
-  profileUrl,
-  feed,
-  request,
-  now,
-  outputDir,
-  failures,
-) {
-  const { fetchSoundCloud } = await import('./refresh-soundcloud.mjs');
-  const incoming = await fetchSoundCloud(profileUrl, request).catch((error) => {
-    failures.push(error);
-    console.warn(`${profileId} soundcloud: ${error.message}`);
-    return [];
-  });
   if (incoming.length === 0) {
-    console.warn(
-      `${profileId} soundcloud: no usable records, keeping the previous cache`,
-    );
+    console.warn(`${label}: no usable records, keeping the previous cache`);
     return feed;
   }
 
-  const items = mergeSource(feed.items, incoming, 'soundcloud', now);
-  if (sameItems(feed.items, items)) {
-    console.log(`${profileId} soundcloud: unchanged`);
+  const items = mergeSource(feed.items, incoming, source);
+  if (isDeepStrictEqual(feed.items, items)) {
+    console.log(`${label}: unchanged`);
     return feed;
   }
 
   const next = validateMedia(
     {
       ...feed,
-      generatedAt: now,
       items,
-      refreshedAt: { ...feed.refreshedAt, soundcloud: now },
+      refreshedAt: { ...feed.refreshedAt, [source]: now },
     },
-    profileId,
+    feed.profile,
   );
-  await replaceAtomically(
-    fileURLToPath(outputDir),
-    new Map([[profileId, next]]),
-    renameTarget,
-  );
-  console.log(`${profileId} soundcloud: ${incoming.length} records`);
+  await writeMedia(next);
+  console.log(`${label}: ${incoming.length} records`);
   return next;
 }
 
-async function main(argv) {
-  if (argv.includes('--validate-cache')) {
-    for (const summary of await validateGeneratedCache()) {
-      const detail = Object.entries(summary.counts)
-        .map(([source, count]) => `${source}=${count}`)
-        .join(' ');
-      console.log(
-        `${summary.profile}: ${summary.items} items (${detail}), home uses ${summary.home}`,
-      );
-    }
-    return;
-  }
+async function validateGeneratedCache() {
+  const expected = KNOWN_PROFILES.map((profileId) => `${profileId}.json`);
+  const entries = (await readdir(mediaDir)).sort();
+  assert(
+    entries.join() === expected.join(),
+    `generated cache invalid: expected exactly ${expected.join(', ')}, found ${entries.join(', ') || 'nothing'}`,
+  );
 
-  const channels = await readChannels();
+  for (const profileId of KNOWN_PROFILES) {
+    const feed = await readMedia(profileId);
+    for (const { thumbnail } of feed.items)
+      if (thumbnail?.startsWith('/media/'))
+        await access(path.join(coverRoot, thumbnail.slice('/media/'.length)));
+    report(feed);
+  }
+}
+
+function report(feed) {
+  console.log(
+    `${feed.profile}: ${feed.items.length} items`,
+    countBySource(feed.items),
+  );
+}
+
+async function main(argv) {
+  if (argv.includes('--validate-cache')) return validateGeneratedCache();
+
+  const channels = JSON.parse(await readFile(channelsPath, 'utf8'));
   const now = new Date().toISOString();
   const failures = [];
+
   const apiKey = process.env.YOUTUBE_API_KEY?.trim();
-  let feeds = null;
-  if (apiKey) {
-    try {
-      feeds = await refreshAll({
-        channels,
-        request: createRequest(apiKey),
-        now,
-      });
-    } catch (error) {
-      failures.push(error);
-      console.warn(`youtube: ${error.message}; keeping the previous cache`);
-    }
-  } else {
-    failures.push(new Error('YOUTUBE_API_KEY is not set'));
-    console.warn(
-      'youtube: YOUTUBE_API_KEY is not set; keeping the previous cache',
-    );
-  }
-  if (!feeds) {
-    feeds = new Map();
-    for (const profileId of Object.keys(channels))
-      feeds.set(
-        profileId,
-        validateMedia(await readMedia(profileId), profileId),
-      );
-  }
+  if (!apiKey) failures.push(new Error('YOUTUBE_API_KEY is not set'));
+  const youtube = apiKey && createRequest(apiKey);
 
-  if (argv.includes('--with-social')) {
-    for (const [profileId, channel] of Object.entries(channels)) {
-      const feed = feeds.get(profileId);
-      if (feed)
-        feeds.set(
-          profileId,
-          await refreshSocialSources(
-            profileId,
-            channel,
-            feed,
-            now,
-            defaultOutputDir,
-            failures,
-          ),
-        );
-    }
-  }
-
+  const { SOUNDCLOUD_CLIENT_ID: id, SOUNDCLOUD_CLIENT_SECRET: secret } =
+    process.env;
+  let soundcloud;
   if (argv.includes('--with-soundcloud')) {
-    const clientId = process.env.SOUNDCLOUD_CLIENT_ID;
-    const clientSecret = process.env.SOUNDCLOUD_CLIENT_SECRET;
-    if (clientId && clientSecret) {
-      const { createSoundCloudRequest } =
-        await import('./refresh-soundcloud.mjs');
-      const request = await createSoundCloudRequest(
-        clientId,
-        clientSecret,
-      ).catch((error) => {
+    if (id && secret)
+      soundcloud = await createSoundCloudRequest(id, secret).catch((error) => {
         failures.push(error);
-        console.warn(`soundcloud: ${error.message}`);
-        return null;
       });
-      for (const [profileId, channel] of request
-        ? Object.entries(channels)
-        : []) {
-        const feed = feeds.get(profileId);
-        if (feed && channel.soundcloud) {
-          feeds.set(
-            profileId,
-            await refreshSoundCloudSource(
-              profileId,
-              channel.soundcloud,
-              feed,
-              request,
-              now,
-              defaultOutputDir,
-              failures,
-            ),
-          );
-        }
-      }
-    } else {
-      console.warn(
-        'soundcloud: credentials are not set, keeping the previous cache',
-      );
-    }
+    else console.warn('soundcloud: credentials are not set');
+  }
+  const social = argv.includes('--with-social');
+
+  for (const [profileId, channel] of Object.entries(channels)) {
+    let feed = await readMedia(profileId);
+    for (const [source, enabled, load] of [
+      ['youtube', youtube, () => buildYouTubeItems(channel.youtube, youtube)],
+      [
+        'instagram',
+        social && channel.instagram,
+        () => fetchInstagram(channel.instagram),
+      ],
+      ['tiktok', social && channel.tiktok, () => fetchTikTok(channel.tiktok)],
+      [
+        'soundcloud',
+        soundcloud && channel.soundcloud,
+        () => fetchSoundCloud(channel.soundcloud, soundcloud),
+      ],
+    ])
+      if (enabled)
+        feed = await refreshSource(feed, source, load, now, failures);
+    report(feed);
   }
 
-  for (const [profileId, feed] of feeds) {
-    const counts = countBySource(feed.items);
-    console.log(`${profileId}: ${feed.items.length} items`, counts);
-  }
   if (failures.length)
-    throw new AggregateError(
-      failures,
-      failures.map((failure) => failure.message).join('; '),
-    );
+    throw new Error(failures.map((failure) => failure.message).join('; '));
 }
 
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
-  main(process.argv.slice(2)).catch((error) => {
-    console.error(`refresh-media failed: ${error.message}`);
-    process.exitCode = 1;
-  });
-}
+main(process.argv.slice(2)).catch((error) => {
+  console.error(`refresh-media failed: ${error.message}`);
+  process.exitCode = 1;
+});

@@ -1,7 +1,7 @@
 import logo from '../../assets/profiles/aimb/logo.png';
-import type { AimbProfile } from '../types.ts';
+import type { Profile } from '../types.ts';
 
-export const aimbProfile: AimbProfile = {
+export const aimbProfile: Profile = {
   id: 'aimb',
   name: 'AiMB Project',
   shortName: 'AiMB',
@@ -28,39 +28,27 @@ export const aimbProfile: AimbProfile = {
       en: 'I’m Markus B. Here I share my story, studio setup and inspirations.',
     },
   },
-  hero: {
-    lead: {
-      de: 'Cinematische elektronische Musik, produziert in Zusammenarbeit mit KI.',
-      en: 'Cinematic electronic music, produced in collaboration with AI.',
-    },
+  lead: {
+    de: 'Cinematische elektronische Musik, produziert in Zusammenarbeit mit KI.',
+    en: 'Cinematic electronic music, produced in collaboration with AI.',
   },
-  images: {
-    logo,
-  },
+  logo,
   tracks: [
     {
-      profile: 'aimb',
       id: 'last-in-space',
       title: 'Last in Space',
       durationSeconds: 48,
-      sources: [
-        {
-          src: '/audio/aimb/last-in-space.mp3',
-          mimeType: 'audio/mpeg',
-        },
-      ],
+      src: '/audio/aimb/last-in-space.mp3',
     },
   ],
   platforms: [
     {
-      profile: 'aimb',
       id: 'youtube',
       name: 'YouTube',
       url: 'https://www.youtube.com/@AiMB-Project',
       category: 'social',
     },
     {
-      profile: 'aimb',
       id: 'soundcloud',
       name: 'SoundCloud',
       url: 'https://soundcloud.com/aimb-project',

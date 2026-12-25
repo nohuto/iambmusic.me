@@ -24,7 +24,7 @@ export async function copyText(value: string): Promise<boolean> {
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-function showToast(message: string | undefined): void {
+export function showToast(message: string | undefined): void {
   const toast = document.querySelector<HTMLElement>('[data-toast-region]');
   if (!toast || !message) return;
   toast.textContent = message;
@@ -34,11 +34,8 @@ function showToast(message: string | undefined): void {
 }
 
 function fillEmail(): void {
-  for (const text of document.querySelectorAll<HTMLElement>(
-    '[data-email-text]',
-  )) {
-    text.textContent = emailAddress();
-  }
+  const email = document.querySelector('[data-email]');
+  if (email) email.textContent = emailAddress();
 }
 
 document.addEventListener('click', async (event) => {

@@ -1,6 +1,4 @@
-import type { UiDictionary } from '../data/types.ts';
-
-export const de: UiDictionary = {
+export const de = {
   languageName: 'Deutsch',
   navigationLabel: 'Hauptnavigation',
   notFound: 'Diese Seite gibt es nicht.',
@@ -74,13 +72,11 @@ export const de: UiDictionary = {
     mute: 'Stummschalten',
     unmute: 'Ton einschalten',
     error: 'Titel kann nicht abgespielt werden.',
-    shuffleOn: 'Zufallswiedergabe einschalten',
-    shuffleOff: 'Zufallswiedergabe ausschalten',
+    shuffle: 'Zufallswiedergabe',
     repeatOff: 'Wiederholung aus',
     repeatAll: 'Alle wiederholen',
     repeatOne: 'Titel wiederholen',
-    expandArt: 'Cover vergrößern',
-    collapseArt: 'Cover verkleinern',
+    art: 'Großes Cover',
   },
   video: {
     close: 'Video schließen',
@@ -89,7 +85,6 @@ export const de: UiDictionary = {
     dialogLabel: 'Videoplayer',
     unavailable: 'Dieses Video lässt sich hier nicht abspielen.',
     empty: 'Zurzeit sind keine Videos verfügbar.',
-    emptySocial: 'Zurzeit sind keine Beiträge verfügbar.',
     updated: 'Zuletzt aktualisiert',
   },
   switches: {
@@ -101,12 +96,8 @@ export const de: UiDictionary = {
   },
   shell: {
     groupMenu: 'Menü',
-    expandSources: 'Quellen einblenden',
-    collapseSources: 'Quellen ausblenden',
+    sources: 'Quellen',
     collapseRail: 'Seitenleiste einklappen',
     expandRail: 'Seitenleiste ausklappen',
-  },
-  notices: {
-    provisionalContent: 'Dieser Text ist vorläufig und wird noch ergänzt.',
   },
 };

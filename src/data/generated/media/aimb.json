@@ -1,6 +1,5 @@
 {
   "profile": "aimb",
-  "generatedAt": "2026-12-24T11:39:33.324Z",
   "refreshedAt": {
     "youtube": "2026-12-19T10:07:57.105Z",
     "soundcloud": "2026-12-24T11:39:33.324Z"
@@ -12,13 +11,8 @@
       "url": "https://soundcloud.com/aimb-project/lumina?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Lumina",
       "publishedAt": "2026-12-23T18:55:24.000Z",
-      "discoveredAt": "2026-12-24T11:39:33.324Z",
       "durationSeconds": 215,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-OmNBu9Et73zqeVSC-2IUMOQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-OmNBu9Et73zqeVSC-2IUMOQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -27,13 +21,8 @@
       "url": "https://soundcloud.com/aimb-project/wintertide?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Wintertide",
       "publishedAt": "2026-12-21T22:23:07.000Z",
-      "discoveredAt": "2026-12-22T11:44:37.893Z",
       "durationSeconds": 207,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-eL3yzGbiF8ysJwVO-zTuMtg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-eL3yzGbiF8ysJwVO-zTuMtg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -42,13 +31,8 @@
       "url": "https://www.youtube.com/watch?v=7yyMafPd1jg",
       "title": "This Feeling",
       "publishedAt": "2026-12-18T14:00:32.000Z",
-      "discoveredAt": "2026-12-19T10:07:57.105Z",
       "durationSeconds": 254,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/7yyMafPd1jg/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/7yyMafPd1jg/mqdefault.jpg",
       "videoId": "7yyMafPd1jg",
       "playback": "youtube-embed"
     },
@@ -58,13 +42,8 @@
       "url": "https://soundcloud.com/aimb-project/this-feeling?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "This Feeling",
       "publishedAt": "2026-12-13T13:53:45.000Z",
-      "discoveredAt": "2026-12-13T19:12:42.731Z",
       "durationSeconds": 252,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-FzIb5TMBI8WsRfLx-dKeg3Q-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-FzIb5TMBI8WsRfLx-dKeg3Q-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -73,13 +52,8 @@
       "url": "https://soundcloud.com/aimb-project/a-beautiful-day-instrumental?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "A Beautiful Day - Instrumental",
       "publishedAt": "2026-12-06T20:08:29.000Z",
-      "discoveredAt": "2026-12-07T15:37:58.729Z",
       "durationSeconds": 223,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-RzmS17UTzUKEdUoc-xt97fg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-RzmS17UTzUKEdUoc-xt97fg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -88,13 +62,8 @@
       "url": "https://soundcloud.com/aimb-project/a-beautiful-day?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "A Beautiful Day",
       "publishedAt": "2026-12-06T19:56:26.000Z",
-      "discoveredAt": "2026-12-07T15:37:58.729Z",
       "durationSeconds": 195,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-mPZ3EMEdAFHhEzC8-blobHw-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-mPZ3EMEdAFHhEzC8-blobHw-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -103,13 +72,8 @@
       "url": "https://www.youtube.com/watch?v=xYzvbno1bE0",
       "title": "Digital Emotions",
       "publishedAt": "2026-11-29T15:17:02.000Z",
-      "discoveredAt": "2026-11-30T15:40:06.320Z",
       "durationSeconds": 206,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/xYzvbno1bE0/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/xYzvbno1bE0/mqdefault.jpg",
       "videoId": "xYzvbno1bE0",
       "playback": "youtube-embed"
     },
@@ -119,13 +83,8 @@
       "url": "https://soundcloud.com/aimb-project/digital-emotions?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Digital Emotions",
       "publishedAt": "2026-11-29T09:03:38.000Z",
-      "discoveredAt": "2026-11-29T13:29:49.692Z",
       "durationSeconds": 205,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-8t2khhcvpyUQr4GE-0C4Y5Q-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-8t2khhcvpyUQr4GE-0C4Y5Q-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -134,13 +93,8 @@
       "url": "https://www.youtube.com/watch?v=wuS0saJGDa8",
       "title": "Recurring",
       "publishedAt": "2026-11-20T18:59:00.000Z",
-      "discoveredAt": "2026-11-21T12:45:38.227Z",
       "durationSeconds": 260,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/wuS0saJGDa8/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/wuS0saJGDa8/mqdefault.jpg",
       "videoId": "wuS0saJGDa8",
       "playback": "youtube-embed"
     },
@@ -150,13 +104,8 @@
       "url": "https://soundcloud.com/aimb-project/recurring?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Recurring",
       "publishedAt": "2026-11-20T18:35:27.000Z",
-      "discoveredAt": "2026-11-21T12:45:38.227Z",
       "durationSeconds": 260,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-NfAquGWIzSITNcIw-USIEKQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-NfAquGWIzSITNcIw-USIEKQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -165,13 +114,8 @@
       "url": "https://www.youtube.com/watch?v=EfTvMlhxa4Q",
       "title": "Somewhere in Nowhere",
       "publishedAt": "2026-11-15T13:17:43.000Z",
-      "discoveredAt": "2026-11-16T12:52:21.283Z",
       "durationSeconds": 197,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/EfTvMlhxa4Q/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/EfTvMlhxa4Q/mqdefault.jpg",
       "videoId": "EfTvMlhxa4Q",
       "playback": "youtube-embed"
     },
@@ -181,13 +125,8 @@
       "url": "https://soundcloud.com/aimb-project/somewhere-in-nowhere?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Somewhere in Nowhere",
       "publishedAt": "2026-11-15T11:32:09.000Z",
-      "discoveredAt": "2026-11-15T12:00:17.332Z",
       "durationSeconds": 193,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-V1hqgVhRpHKD3y9r-eay70Q-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-V1hqgVhRpHKD3y9r-eay70Q-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -196,13 +135,8 @@
       "url": "https://www.youtube.com/watch?v=0z1IwJRvaLw",
       "title": "Soundwave message ... to a friend",
       "publishedAt": "2026-11-10T21:12:50.000Z",
-      "discoveredAt": "2026-11-11T11:56:07.411Z",
       "durationSeconds": 210,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/0z1IwJRvaLw/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/0z1IwJRvaLw/mqdefault.jpg",
       "videoId": "0z1IwJRvaLw",
       "playback": "youtube-embed"
     },
@@ -212,13 +146,8 @@
       "url": "https://soundcloud.com/aimb-project/sound-waves-message?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Soundwave message",
       "publishedAt": "2026-11-09T21:46:54.000Z",
-      "discoveredAt": "2026-11-10T12:44:28.409Z",
       "durationSeconds": 210,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-FzwptqVmJNRKGjiw-Fyc3EQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-FzwptqVmJNRKGjiw-Fyc3EQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -227,13 +156,8 @@
       "url": "https://www.youtube.com/watch?v=BoJAUt7vZTA",
       "title": "The Creatures",
       "publishedAt": "2026-10-30T19:27:57.000Z",
-      "discoveredAt": "2026-10-31T10:26:47.302Z",
       "durationSeconds": 340,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/BoJAUt7vZTA/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/BoJAUt7vZTA/mqdefault.jpg",
       "videoId": "BoJAUt7vZTA",
       "playback": "youtube-embed"
     },
@@ -243,13 +167,8 @@
       "url": "https://www.youtube.com/watch?v=AxqN97NSXk8",
       "title": "The Creatures 🎶 #electronicmusic #creature #dark #cinematic #halloween",
       "publishedAt": "2026-10-30T07:52:21.000Z",
-      "discoveredAt": "2026-10-30T10:54:29.584Z",
       "durationSeconds": 32,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/AxqN97NSXk8/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/AxqN97NSXk8/mqdefault.jpg",
       "videoId": "AxqN97NSXk8",
       "playback": "youtube-embed"
     },
@@ -259,13 +178,8 @@
       "url": "https://soundcloud.com/aimb-project/the-creatures?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "The Creatures",
       "publishedAt": "2026-10-25T11:39:07.000Z",
-      "discoveredAt": "2026-11-04T10:43:29.243Z",
       "durationSeconds": 333,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-kz7RSkpl7aPVjGvI-DoQvXQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-kz7RSkpl7aPVjGvI-DoQvXQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -274,13 +188,8 @@
       "url": "https://www.youtube.com/watch?v=hdVqbslZmJw",
       "title": "Crazy Muppets",
       "publishedAt": "2026-10-16T20:43:14.000Z",
-      "discoveredAt": "2026-10-17T08:38:02.369Z",
       "durationSeconds": 141,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/hdVqbslZmJw/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/hdVqbslZmJw/mqdefault.jpg",
       "videoId": "hdVqbslZmJw",
       "playback": "youtube-embed"
     },
@@ -290,13 +199,8 @@
       "url": "https://soundcloud.com/aimb-project/crazy-muppets?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Crazy Muppets",
       "publishedAt": "2026-10-16T18:26:25.000Z",
-      "discoveredAt": "2026-11-04T10:43:29.243Z",
       "durationSeconds": 136,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-xkHuknkYgZrkzUd6-n1ezXQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-xkHuknkYgZrkzUd6-n1ezXQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -305,13 +209,8 @@
       "url": "https://www.youtube.com/watch?v=MlcEX8_CJ2Y",
       "title": "Halloween Night IV",
       "publishedAt": "2026-10-04T17:52:15.000Z",
-      "discoveredAt": "2026-10-05T11:35:47.165Z",
       "durationSeconds": 186,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/MlcEX8_CJ2Y/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/MlcEX8_CJ2Y/mqdefault.jpg",
       "videoId": "MlcEX8_CJ2Y",
       "playback": "youtube-embed"
     },
@@ -321,13 +220,8 @@
       "url": "https://soundcloud.com/aimb-project/halloween-night-iv?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Halloween Night IV",
       "publishedAt": "2026-10-04T17:16:01.000Z",
-      "discoveredAt": "2026-10-05T11:35:47.165Z",
       "durationSeconds": 180,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-zx5zLKd8BkyjqnQS-1jofHQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-zx5zLKd8BkyjqnQS-1jofHQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -336,13 +230,8 @@
       "url": "https://soundcloud.com/aimb-project/end-of-a-summer?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "End of a Summer",
       "publishedAt": "2026-09-18T22:24:39.000Z",
-      "discoveredAt": "2026-09-29T10:46:40.151Z",
       "durationSeconds": 240,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-6OcnkaBaZgFmU6ZZ-dlCIqg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-6OcnkaBaZgFmU6ZZ-dlCIqg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -351,13 +240,8 @@
       "url": "https://soundcloud.com/aimb-project/believe-in-yourself?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Believe in yourself",
       "publishedAt": "2026-09-11T21:59:10.000Z",
-      "discoveredAt": "2026-09-29T10:46:40.151Z",
       "durationSeconds": 194,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-zo0jjdLMXtrn9s07-FlLA5g-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-zo0jjdLMXtrn9s07-FlLA5g-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -366,13 +250,8 @@
       "url": "https://soundcloud.com/aimb-project/nobody-like-you?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Nobody like you",
       "publishedAt": "2026-08-28T22:34:22.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 221,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-icU8rtEyYzw31VvD-nzRyjg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-icU8rtEyYzw31VvD-nzRyjg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -381,13 +260,8 @@
       "url": "https://soundcloud.com/aimb-project/oh-god-its-monday?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Oh god, it's Monday",
       "publishedAt": "2026-08-23T20:39:53.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 126,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-CkjLZNS7XZyOAjkH-bE8iBA-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-CkjLZNS7XZyOAjkH-bE8iBA-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -396,13 +270,8 @@
       "url": "https://www.youtube.com/watch?v=wRA8dRqqIS4",
       "title": "Coffee in the morning",
       "publishedAt": "2026-08-21T19:16:55.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 244,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/wRA8dRqqIS4/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/wRA8dRqqIS4/mqdefault.jpg",
       "videoId": "wRA8dRqqIS4",
       "playback": "youtube-embed"
     },
@@ -412,13 +281,8 @@
       "url": "https://soundcloud.com/aimb-project/summernight-feelings?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Summernight feelings",
       "publishedAt": "2026-08-15T12:28:44.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 234,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-AHcvs0Mi0bIhCfP9-ITn4lw-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-AHcvs0Mi0bIhCfP9-ITn4lw-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -427,13 +291,8 @@
       "url": "https://soundcloud.com/aimb-project/blurred-traces?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Blurred Traces",
       "publishedAt": "2026-08-02T08:16:07.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 302,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-UAtldK2N3FRtnxci-Ljyt7g-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-UAtldK2N3FRtnxci-Ljyt7g-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -442,13 +301,8 @@
       "url": "https://soundcloud.com/aimb-project/push-or-pull?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Push or Pull",
       "publishedAt": "2026-07-25T19:37:04.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 193,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-85fYcO8FJGcQyb1s-7RdHOw-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-85fYcO8FJGcQyb1s-7RdHOw-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -457,13 +311,8 @@
       "url": "https://soundcloud.com/aimb-project/when-the-day-ends?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "When the day ends",
       "publishedAt": "2026-07-16T21:08:27.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 224,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-YgkRuAHHzFG1HxsW-4uzQ6w-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-YgkRuAHHzFG1HxsW-4uzQ6w-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -472,13 +321,8 @@
       "url": "https://soundcloud.com/aimb-project/funky-day?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Funky day",
       "publishedAt": "2026-07-12T14:05:14.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 157,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-zE8a9QFtr7bp7mVf-xARkDA-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-zE8a9QFtr7bp7mVf-xARkDA-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -487,13 +331,8 @@
       "url": "https://www.youtube.com/watch?v=IoN9fDviLWg",
       "title": "Have a break !",
       "publishedAt": "2026-06-28T08:40:46.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 157,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/IoN9fDviLWg/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/IoN9fDviLWg/mqdefault.jpg",
       "videoId": "IoN9fDviLWg",
       "playback": "youtube-embed"
     },
@@ -503,13 +342,8 @@
       "url": "https://soundcloud.com/aimb-project/have-a-break?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Have a break !",
       "publishedAt": "2026-06-27T21:50:20.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 153,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-Jtlvz8zVqEnAcfVq-yFi2EQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-Jtlvz8zVqEnAcfVq-yFi2EQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -518,13 +352,8 @@
       "url": "https://soundcloud.com/aimb-project/coffee-in-the-morning?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Coffee in the morning",
       "publishedAt": "2026-06-22T07:15:43.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 244,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-ScFPFzj3nOIn9ql8-dKa3BQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-ScFPFzj3nOIn9ql8-dKa3BQ-large.jpg",
       "playback": "external"
     },
     {
@@ -533,13 +362,8 @@
       "url": "https://www.youtube.com/watch?v=HAVF9nEwV-c",
       "title": "Macht euch bereit.⚽️⚽️⚽️ Wir wollen noch mehr.🤩 #music #fifa #2026 #world #champion -United as one-",
       "publishedAt": "2026-06-20T22:40:31.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 36,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/HAVF9nEwV-c/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/HAVF9nEwV-c/mqdefault.jpg",
       "videoId": "HAVF9nEwV-c",
       "playback": "youtube-embed"
     },
@@ -549,13 +373,8 @@
       "url": "https://www.youtube.com/watch?v=7kFJaS11_pU",
       "title": "United As One",
       "publishedAt": "2026-06-18T07:00:06.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 257,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/7kFJaS11_pU/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/7kFJaS11_pU/mqdefault.jpg",
       "videoId": "7kFJaS11_pU",
       "playback": "youtube-embed"
     },
@@ -565,13 +384,8 @@
       "url": "https://soundcloud.com/aimb-project/united-as-one?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "United as one",
       "publishedAt": "2026-06-13T23:17:53.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 256,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-389Pmzd8YAwV2B8a-YYPc7w-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-389Pmzd8YAwV2B8a-YYPc7w-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -580,13 +394,8 @@
       "url": "https://www.youtube.com/watch?v=Ep8wlEL12X4",
       "title": "Happy Birthday Laura",
       "publishedAt": "2026-06-13T22:01:06.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 249,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/Ep8wlEL12X4/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/Ep8wlEL12X4/mqdefault.jpg",
       "videoId": "Ep8wlEL12X4",
       "playback": "youtube-embed"
     },
@@ -596,13 +405,8 @@
       "url": "https://www.youtube.com/watch?v=1RLguwxJOSQ",
       "title": "Waiting for ...",
       "publishedAt": "2026-06-08T06:25:56.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 165,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/1RLguwxJOSQ/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/1RLguwxJOSQ/mqdefault.jpg",
       "videoId": "1RLguwxJOSQ",
       "playback": "youtube-embed"
     },
@@ -612,13 +416,8 @@
       "url": "https://soundcloud.com/aimb-project/waiting-for?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Waiting for …",
       "publishedAt": "2026-06-08T05:53:17.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 163,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-1boknMihPBUae4wD-zNn2rg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-1boknMihPBUae4wD-zNn2rg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -627,13 +426,8 @@
       "url": "https://soundcloud.com/aimb-project/dark-signal-part-i?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Dark Signal - Part I",
       "publishedAt": "2026-06-05T15:34:21.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 317,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-sObxuXhVdxgbtKX8-uGzPzg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-sObxuXhVdxgbtKX8-uGzPzg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -642,13 +436,8 @@
       "url": "https://soundcloud.com/aimb-project/a-night-we-wont-forget?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "A night we won‘t forget",
       "publishedAt": "2026-05-29T19:25:42.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 215,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-M4hFjKuXsYfwhYXF-JVm4zA-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-M4hFjKuXsYfwhYXF-JVm4zA-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -657,13 +446,8 @@
       "url": "https://soundcloud.com/aimb-project/middle-of-the-universe?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Middle of the Universe",
       "publishedAt": "2026-05-25T08:42:13.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 164,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-SgR9g3zKrMhWR9cu-rny4PA-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-SgR9g3zKrMhWR9cu-rny4PA-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -672,13 +456,8 @@
       "url": "https://soundcloud.com/aimb-project/beautiful-funky-remix?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Beautiful Funky",
       "publishedAt": "2026-05-23T19:44:52.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 166,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-sZ0N4FTVah7Rg8Ko-ir2Ozg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-sZ0N4FTVah7Rg8Ko-ir2Ozg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -687,13 +466,8 @@
       "url": "https://soundcloud.com/aimb-project/space-club?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Space Club",
       "publishedAt": "2026-05-23T19:32:23.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 213,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-s06vCxA2rOwtoZre-dO6iqg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-s06vCxA2rOwtoZre-dO6iqg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -702,13 +476,8 @@
       "url": "https://soundcloud.com/aimb-project/nordic-story-nebula-remix?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Nordic Story - Nebula Remix",
       "publishedAt": "2026-05-23T19:13:40.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 244,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-oeEWC4xz6g8SqPiS-erPblQ-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-oeEWC4xz6g8SqPiS-erPblQ-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -717,13 +486,8 @@
       "url": "https://soundcloud.com/aimb-project/nordic-lights?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "Nordic Lights",
       "publishedAt": "2026-05-23T18:37:14.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 348,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-gaRwbUrYs7idZPYH-DnPiMA-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-gaRwbUrYs7idZPYH-DnPiMA-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -732,13 +496,8 @@
       "url": "https://soundcloud.com/aimb-project/a-new-music-project?utm_medium=api&utm_campaign=social_sharing&utm_source=id_335176",
       "title": "A New Music Project",
       "publishedAt": "2026-05-23T18:14:28.000Z",
-      "discoveredAt": "2026-08-30T18:07:56.182Z",
       "durationSeconds": 293,
-      "thumbnail": {
-        "url": "https://i1.sndcdn.com/artworks-PvglbssGdzWGOyDm-qyJAwg-large.jpg",
-        "width": null,
-        "height": null
-      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-PvglbssGdzWGOyDm-qyJAwg-large.jpg",
       "playback": "soundcloud-widget"
     },
     {
@@ -747,13 +506,8 @@
       "url": "https://www.youtube.com/watch?v=JoYXLlZUtjU",
       "title": "A night we won't forget",
       "publishedAt": "2026-05-17T08:37:16.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 219,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/JoYXLlZUtjU/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/JoYXLlZUtjU/mqdefault.jpg",
       "videoId": "JoYXLlZUtjU",
       "playback": "youtube-embed"
     },
@@ -763,13 +517,8 @@
       "url": "https://www.youtube.com/watch?v=Qdc6ZSXLqgA",
       "title": "Space Club",
       "publishedAt": "2026-05-04T07:00:06.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 215,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/Qdc6ZSXLqgA/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/Qdc6ZSXLqgA/mqdefault.jpg",
       "videoId": "Qdc6ZSXLqgA",
       "playback": "youtube-embed"
     },
@@ -779,13 +528,8 @@
       "url": "https://www.youtube.com/watch?v=luPKtcCbKzE",
       "title": "Middle of the Universe  |  A Space Theme",
       "publishedAt": "2026-04-27T20:27:21.000Z",
-      "discoveredAt": "2026-08-28T10:41:56.342Z",
       "durationSeconds": 166,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/luPKtcCbKzE/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/luPKtcCbKzE/mqdefault.jpg",
       "videoId": "luPKtcCbKzE",
       "playback": "youtube-embed"
     },
@@ -795,13 +539,8 @@
       "url": "https://www.youtube.com/watch?v=UUNbw-p0BmQ",
       "title": "Beautiful  |  Funky Remix",
       "publishedAt": "2026-04-19T19:00:06.000Z",
-      "discoveredAt": "2026-08-18T12:20:32.000Z",
       "durationSeconds": 168,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/UUNbw-p0BmQ/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/UUNbw-p0BmQ/mqdefault.jpg",
       "videoId": "UUNbw-p0BmQ",
       "playback": "youtube-embed"
     },
@@ -811,13 +550,8 @@
       "url": "https://www.youtube.com/watch?v=PDzx8OtudRE",
       "title": "Nordic Lights  |  Chillout Remix",
       "publishedAt": "2026-04-10T17:55:41.000Z",
-      "discoveredAt": "2026-08-18T12:20:32.000Z",
       "durationSeconds": 350,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/PDzx8OtudRE/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/PDzx8OtudRE/mqdefault.jpg",
       "videoId": "PDzx8OtudRE",
       "playback": "youtube-embed"
     },
@@ -827,13 +561,8 @@
       "url": "https://www.youtube.com/watch?v=hWVDj44kqNc",
       "title": "Nordic Story  |  Nebula Remix",
       "publishedAt": "2026-04-05T18:58:31.000Z",
-      "discoveredAt": "2026-08-18T12:20:32.000Z",
       "durationSeconds": 245,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/hWVDj44kqNc/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/hWVDj44kqNc/mqdefault.jpg",
       "videoId": "hWVDj44kqNc",
       "playback": "youtube-embed"
     },
@@ -843,13 +572,8 @@
       "url": "https://www.youtube.com/watch?v=FcnFg6s3fiY",
       "title": "Welcome to Ai Music | Project",
       "publishedAt": "2026-03-29T19:30:51.000Z",
-      "discoveredAt": "2026-08-18T12:20:32.000Z",
       "durationSeconds": 49,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/FcnFg6s3fiY/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/FcnFg6s3fiY/mqdefault.jpg",
       "videoId": "FcnFg6s3fiY",
       "playback": "youtube-embed"
     },
@@ -859,13 +583,8 @@
       "url": "https://www.youtube.com/watch?v=65ivs7aLst4",
       "title": "Ai Music | Project - Opener",
       "publishedAt": "2026-03-28T15:45:11.000Z",
-      "discoveredAt": "2026-08-18T12:20:32.000Z",
       "durationSeconds": 293,
-      "thumbnail": {
-        "url": "https://i.ytimg.com/vi/65ivs7aLst4/mqdefault.jpg",
-        "width": 320,
-        "height": 180
-      },
+      "thumbnail": "https://i.ytimg.com/vi/65ivs7aLst4/mqdefault.jpg",
       "videoId": "65ivs7aLst4",
       "playback": "youtube-embed"
     }

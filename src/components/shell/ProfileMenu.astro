@@ -1,62 +1,63 @@
 ---
 import { Image } from 'astro:assets';
-import { aimbProfile } from '../../data/profiles/aimb.ts';
-import { iambProfile } from '../../data/profiles/iamb.ts';
+import { profiles } from '../../data/profiles/index.ts';
 import type {
   Language,
   PageId,
-  ProfileId,
+  Profile,
   UiDictionary,
 } from '../../data/types.ts';
+import { hasPage } from '../../lib/library.ts';
 import { routePath } from '../../lib/routes.ts';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
 }
 
 const { lang, profile, page, ui } = Astro.props;
-
-const entries = [iambProfile, aimbProfile];
-const active = entries.find((entry) => entry.id === profile) ?? iambProfile;
 const menuId = 'profile-menu';
 ---
 
-<div class="profile-menu">
+<div class="profile-menu header-menu">
   <button
     class="trigger"
     type="button"
     popovertarget={menuId}
-    aria-label={`${active.shortName}, ${ui.switches.profile}`}
+    aria-label={`${profile.shortName}, ${ui.switches.profile}`}
   >
     <Image
       class="avatar"
-      src={active.images.logo}
+      src={profile.logo}
       alt=""
       width={24}
       densities={[1, 2, 3]}
     />
-    <span>{active.shortName}</span>
+    <span>{profile.shortName}</span>
     <Icon name="caret-down" size="0.9rem" />
   </button>
 
   <div class="menu" id={menuId} popover data-anchored-menu>
     <ul>
-      {entries.map((entry) => {
-        const current = entry.id === profile;
+      {Object.values(profiles).map((entry) => {
+        const current = entry.id === profile.id;
         return (
           <li>
             <a
-              href={routePath(lang, entry.id, page)}
+              href={routePath(
+                lang,
+                entry.id,
+                hasPage(entry, page) ? page : 'home',
+              )}
               data-astro-reload
               aria-current={current ? 'true' : undefined}
             >
               <Image
                 class="avatar"
-                src={entry.images.logo}
+                src={entry.logo}
                 alt=""
                 width={24}
                 densities={[1, 2, 3]}
@@ -77,28 +78,9 @@ const menuId = 'profile-menu';
 </div>
 
 <style>
-  .profile-menu {
-    position: relative;
-    display: flex;
-  }
-
   .trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    block-size: var(--utility-height);
-    padding-inline: 2px var(--space-2);
-    border: var(--rule) solid var(--panel-rule);
-    border-radius: var(--radius);
-    background: var(--panel-plate);
-    color: var(--legend);
+    padding-inline-start: 2px;
     font-size: var(--step-nav);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .trigger:hover {
-    border-color: var(--legend-faint);
   }
 
   .avatar {
@@ -109,41 +91,11 @@ const menuId = 'profile-menu';
   }
 
   .menu {
-    inline-size: max-content;
-    min-inline-size: 14rem;
-    padding: var(--space-1) var(--space-2);
-  }
-
-  .menu ul {
-    display: grid;
-    align-content: start;
-    gap: var(--space-1);
+    --menu-width: 14rem;
   }
 
   .menu a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
     gap: var(--space-3);
     min-block-size: var(--touch);
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-inner);
-    color: var(--legend);
-    font-size: var(--step-nav);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .menu a:is(:hover, :focus-visible) {
-    background: var(--panel-hover);
-  }
-
-  .menu a[aria-current] .name {
-    color: var(--ink);
-  }
-
-  .state {
-    display: inline-flex;
-    color: var(--ink);
   }
 </style>

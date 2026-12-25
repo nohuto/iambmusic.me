@@ -27,60 +27,48 @@ const overallDate = format(
     .at(-1),
 );
 
-const facts: Record<string, { count: number; date: string | null }> = {
-  '': { count: rows.length, date: overallDate },
-};
-for (const source of sources) {
-  const count = rows.filter((row) => row.source === source).length;
-  if (count > 0)
-    facts[source] = { count, date: format(library.refreshedAt[source]) };
-}
-const initial = facts[''];
+const dates: Record<string, string | null> = { '': overallDate };
+for (const source of sources)
+  dates[source] = format(library.refreshedAt[source]);
 ---
 
 <section class="banner">
-  <div class="copy">
-    <h1>{heading}</h1>
-    <p class="lead">
-      {lead}
-      {facts['soundcloud'] && (
-        <span data-lead-note>{ui.music.soundcloudNote}</span>
-      )}
-    </p>
-    <p
-      class="facts"
-      aria-live="polite"
-      data-banner-facts
-      data-sets={JSON.stringify(facts)}
+  <h1>{heading}</h1>
+  <p class="lead">
+    {lead}
+    {rows.some((row) => row.source === 'soundcloud') && (
+      <span data-lead-note>{ui.music.soundcloudNote}</span>
+    )}
+  </p>
+  <p
+    class="facts"
+    aria-live="polite"
+    data-banner-facts
+    data-dates={JSON.stringify(dates)}
+  >
+    <span data-facts-count data-label={ui.music.entries}>
+      {rows.length} {ui.music.entries}
+    </span>
+    <span aria-hidden="true" data-facts-dot hidden={!overallDate}>
+      -
+    </span>
+    <span
+      data-facts-updated
+      data-label={ui.video.updated}
+      hidden={!overallDate}
     >
-      <span data-facts-count data-label={ui.music.entries}>
-        {initial?.count} {ui.music.entries}
-      </span>
-      <span aria-hidden="true" data-facts-dot hidden={!initial?.date}>
-        -
-      </span>
-      <span
-        data-facts-updated
-        data-label={ui.video.updated}
-        hidden={!initial?.date}
-      >
-        {ui.video.updated} {initial?.date}
-      </span>
-    </p>
-  </div>
+      {ui.video.updated} {overallDate}
+    </span>
+  </p>
 </section>
 
 <style>
   .banner {
     display: grid;
     align-content: start;
-    padding-block-end: var(--space-3);
-  }
-
-  .copy {
-    display: grid;
     gap: var(--space-2);
     max-inline-size: 44rem;
+    padding-block-end: var(--space-3);
   }
 
   .lead {

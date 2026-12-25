@@ -2,19 +2,10 @@ import { eventElement } from './dom.ts';
 import { storageGet, storageSet } from './storage.ts';
 
 const root = document.documentElement;
-const unsaved = new Set<string>();
-
-function save(key: string, value: string): void {
-  if (storageSet(key, value)) unsaved.delete(key);
-  else unsaved.add(key);
-}
-
-function railToggle(): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
-}
 
 function applyRail(collapsed: boolean): void {
-  const button = railToggle();
+  const button =
+    document.querySelector<HTMLButtonElement>('[data-rail-toggle]');
   root.dataset['rail'] = collapsed ? 'collapsed' : 'expanded';
   const label = collapsed
     ? button?.dataset['expand']
@@ -24,27 +15,19 @@ function applyRail(collapsed: boolean): void {
 
 type SourceGroup = 'music' | 'social';
 
-function disclosure(group: SourceGroup): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>(
+function applySources(group: SourceGroup, expanded: boolean): void {
+  const button = document.querySelector<HTMLButtonElement>(
     `[data-source-disclosure="${group}"]`,
   );
-}
-
-function applySources(group: SourceGroup, expanded: boolean): void {
-  const button = disclosure(group);
   root.dataset[`${group}Sources`] = expanded ? 'expanded' : 'collapsed';
   button?.setAttribute('aria-expanded', String(expanded));
-  const label = expanded
-    ? button?.dataset['collapse']
-    : button?.dataset['expand'];
-  if (label) button?.setAttribute('aria-label', label);
 }
 
 document.addEventListener('click', (event) => {
   const target = eventElement(event);
   if (target?.closest('[data-rail-toggle]')) {
     const collapsed = root.dataset['rail'] !== 'collapsed';
-    save('iambmusic-rail', collapsed ? 'collapsed' : 'expanded');
+    storageSet('iambmusic-rail', collapsed ? 'collapsed' : 'expanded');
     applyRail(collapsed);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document
@@ -53,91 +36,15 @@ document.addEventListener('click', (event) => {
     }
     return;
   }
-  const sourceToggle = target?.closest<HTMLButtonElement>(
-    '[data-source-disclosure]',
-  );
-  const group = sourceToggle?.dataset['sourceDisclosure'] as
-    SourceGroup | undefined;
+  const group = target?.closest<HTMLButtonElement>('[data-source-disclosure]')
+    ?.dataset['sourceDisclosure'] as SourceGroup | undefined;
   if (group) {
     const expanded = root.dataset[`${group}Sources`] === 'collapsed';
-    save(`iambmusic-${group}-sources`, expanded ? 'expanded' : 'collapsed');
-    applySources(group, expanded);
-  }
-});
-
-function place(menu: HTMLElement, trigger: HTMLElement): void {
-  const anchor = trigger.getBoundingClientRect();
-  const viewport =
-    window.visualViewport?.height ?? document.documentElement.clientHeight;
-  const room = document.documentElement.clientWidth - menu.offsetWidth - 8;
-  const below = anchor.bottom + 4;
-  const fits = below + menu.offsetHeight <= viewport - 8;
-  const top = fits ? below : anchor.top - 4 - menu.offsetHeight;
-
-  menu.style.insetBlockStart = `${Math.max(8, top)}px`;
-  menu.style.insetInlineStart = `${Math.max(8, Math.min(anchor.right - menu.offsetWidth, room))}px`;
-}
-
-function repositionOpenMenus(): void {
-  for (const menu of document.querySelectorAll<HTMLElement>(
-    '[data-anchored-menu]',
-  )) {
-    if (!menu.matches(':popover-open')) continue;
-    const trigger = document.querySelector<HTMLElement>(
-      `[popovertarget="${menu.id}"]`,
+    storageSet(
+      `iambmusic-${group}-sources`,
+      expanded ? 'expanded' : 'collapsed',
     );
-    if (trigger) place(menu, trigger);
-  }
-}
-
-let lockedScrollX = 0;
-let lockedScrollY = 0;
-
-function setContextMenuScrollLock(locked: boolean): void {
-  if (locked && !root.hasAttribute('data-context-menu-open')) {
-    lockedScrollX = scrollX;
-    lockedScrollY = scrollY;
-  }
-  root.toggleAttribute('data-context-menu-open', locked);
-}
-
-function syncContextMenuScrollLock(): void {
-  setContextMenuScrollLock(
-    document.querySelector('.row-menu:popover-open') !== null,
-  );
-}
-
-function blockContextMenuScroll(event: Event): void {
-  if (
-    root.hasAttribute('data-context-menu-open') &&
-    !eventElement(event)?.closest('[data-anchored-menu]:popover-open')
-  )
-    event.preventDefault();
-}
-
-function handleScroll(): void {
-  if (!root.hasAttribute('data-context-menu-open')) {
-    repositionOpenMenus();
-    return;
-  }
-  if (scrollX !== lockedScrollX || scrollY !== lockedScrollY) {
-    scrollTo(lockedScrollX, lockedScrollY);
-  }
-}
-
-addEventListener('resize', repositionOpenMenus);
-addEventListener('scroll', handleScroll, { passive: true });
-addEventListener('wheel', blockContextMenuScroll, { passive: false });
-addEventListener('touchmove', blockContextMenuScroll, { passive: false });
-
-document.addEventListener('keydown', (event) => {
-  if (!root.hasAttribute('data-context-menu-open')) return;
-  const keys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
-  if (
-    keys.includes(event.key) ||
-    (event.key === ' ' && !eventElement(event)?.closest('button, a'))
-  ) {
-    event.preventDefault();
+    applySources(group, expanded);
   }
 });
 
@@ -152,30 +59,22 @@ document.addEventListener('focusout', (event) => {
   }
 });
 
-function anchorMenus(): void {
-  for (const menu of document.querySelectorAll<HTMLElement>(
-    '[data-anchored-menu]',
-  )) {
-    if (menu.dataset['anchored'] === 'ready') continue;
-    menu.dataset['anchored'] = 'ready';
-
-    menu.addEventListener('beforetoggle', (event) => {
-      if ((event as ToggleEvent).newState !== 'open') return;
-      if (menu.classList.contains('row-menu')) setContextMenuScrollLock(true);
-      menu.style.insetBlockStart = '0px';
-      menu.style.insetInlineStart = '0px';
-      menu.style.visibility = 'hidden';
-    });
-
-    menu.addEventListener('toggle', (event) => {
-      if (menu.classList.contains('row-menu'))
-        queueMicrotask(syncContextMenuScrollLock);
-      if ((event as ToggleEvent).newState !== 'open') return;
-      repositionOpenMenus();
-      menu.style.visibility = '';
-    });
-  }
-}
+document.addEventListener(
+  'beforetoggle',
+  (event) => {
+    root.toggleAttribute(
+      'data-scrollable',
+      root.scrollHeight > root.clientHeight,
+    );
+    // WebKit's anchor() is off by the scroll offset inside the fixed header.
+    const menu = eventElement(event)?.closest<HTMLElement>(
+      '.header-menu [popover]',
+    );
+    const bottom = menu?.parentElement?.getBoundingClientRect().bottom;
+    menu?.style.setProperty('--menu-top', `${bottom}px`);
+  },
+  true,
+);
 
 let headerWatch: IntersectionObserver | null = null;
 
@@ -194,37 +93,18 @@ function watchHeader(): void {
 }
 
 function setup(): void {
-  restoreRoot();
+  applyRail(
+    (storageGet('iambmusic-rail') ?? root.dataset['rail']) === 'collapsed',
+  );
   for (const group of ['music', 'social'] as const) {
-    const active = [
-      ...document.querySelectorAll<HTMLElement>(
-        `#${group}-sources [data-source-link]`,
-      ),
-    ].some(
-      (link) => link.dataset['sourceLink'] && link.hasAttribute('aria-current'),
-    );
     applySources(
       group,
-      active || root.dataset[`${group}Sources`] !== 'collapsed',
+      document.querySelector(`#${group}-sources [aria-current]`) !== null ||
+        (storageGet(`iambmusic-${group}-sources`) ??
+          root.dataset[`${group}Sources`]) !== 'collapsed',
     );
   }
-  anchorMenus();
-  syncContextMenuScrollLock();
   watchHeader();
-}
-
-function stored(key: string): string | null | undefined {
-  return unsaved.has(key) ? undefined : storageGet(key);
-}
-
-function restoreRoot(): void {
-  applyRail((stored('iambmusic-rail') ?? root.dataset['rail']) === 'collapsed');
-  for (const group of ['music', 'social'] as const) {
-    const state =
-      stored(`iambmusic-${group}-sources`) ?? root.dataset[`${group}Sources`];
-    root.dataset[`${group}Sources`] =
-      state === 'collapsed' ? 'collapsed' : 'expanded';
-  }
 }
 
 setup();

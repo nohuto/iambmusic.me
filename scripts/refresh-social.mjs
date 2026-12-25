@@ -4,6 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { fetchJson } from './util.mjs';
 
 const run = promisify(execFile);
 const coverRoot = fileURLToPath(new URL('../public/media/', import.meta.url));
@@ -30,11 +31,7 @@ async function saveCover(source, id, url) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(`${file}.tmp`, bytes);
     await rename(`${file}.tmp`, file);
-    return {
-      url: `/media/${source}/${id}.jpg`,
-      width: COVER_WIDTH,
-      height: COVER_HEIGHT,
-    };
+    return `/media/${source}/${id}.jpg`;
   } catch (error) {
     await rm(`${file}.tmp`, { force: true });
     console.warn(`${source} cover ${id}: ${error.message}`);
@@ -42,8 +39,7 @@ async function saveCover(source, id, url) {
   }
 }
 
-export async function fetchTikTok(handle, now) {
-  if (!handle) return [];
+export async function fetchTikTok(handle) {
   let stdout;
   try {
     ({ stdout } = await run(
@@ -75,9 +71,12 @@ export async function fetchTikTok(handle, now) {
       id: `tiktok:${id}`,
       source: 'tiktok',
       url: `https://www.tiktok.com/@${handle}/video/${id}`,
-      title: (entry.title || entry.description || `TikTok ${id}`).slice(0, 200),
+      title: (
+        entry.title?.trim() ||
+        entry.description?.trim() ||
+        `TikTok ${id}`
+      ).slice(0, 200),
       publishedAt: new Date(entry.timestamp * 1000).toISOString(),
-      discoveredAt: now,
       durationSeconds: Number.isFinite(entry.duration)
         ? Math.round(entry.duration)
         : null,
@@ -88,26 +87,17 @@ export async function fetchTikTok(handle, now) {
   return items;
 }
 
-export async function fetchInstagram(handle, now) {
-  if (!handle) return [];
-  let payload;
-  try {
-    const response = await fetch(
-      `https://www.instagram.com/api/v1/users/web_profile_info/?username=${handle}`,
-      {
-        headers: {
-          'x-ig-app-id': '936619743392459',
-          'user-agent': 'Mozilla/5.0',
-        },
+export async function fetchInstagram(handle) {
+  const payload = await fetchJson(
+    `instagram @${handle}`,
+    `https://www.instagram.com/api/v1/users/web_profile_info/?username=${handle}`,
+    {
+      headers: {
+        'x-ig-app-id': '936619743392459',
+        'user-agent': 'Mozilla/5.0',
       },
-    );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    payload = await response.json();
-  } catch (error) {
-    throw new Error(`instagram @${handle}: profile request failed`, {
-      cause: error,
-    });
-  }
+    },
+  );
 
   const edges = payload?.data?.user?.edge_owner_to_timeline_media?.edges ?? [];
   const items = [];
@@ -124,9 +114,11 @@ export async function fetchInstagram(handle, now) {
       id: `instagram:${code}`,
       source: 'instagram',
       url: `https://www.instagram.com/p/${code}/`,
-      title: (caption.split('\n')[0] || `Instagram ${code}`).slice(0, 200),
+      title: (caption.trim().split('\n')[0] || `Instagram ${code}`).slice(
+        0,
+        200,
+      ),
       publishedAt: new Date(node.taken_at_timestamp * 1000).toISOString(),
-      discoveredAt: now,
       durationSeconds: Number.isFinite(node.video_duration)
         ? Math.round(node.video_duration)
         : null,

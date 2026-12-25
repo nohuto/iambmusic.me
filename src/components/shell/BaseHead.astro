@@ -1,0 +1,44 @@
+---
+import { getImage } from 'astro:assets';
+import iambLogo from '../../assets/profiles/iamb/logo.png';
+import type { Profile } from '../../data/types.ts';
+
+interface Props {
+  tint: Profile['tint'];
+}
+
+const { tint } = Astro.props;
+const favicon = await getImage({
+  src: iambLogo,
+  width: 64,
+  format: 'png',
+});
+const touchIcon = await getImage({
+  src: iambLogo,
+  width: 180,
+  format: 'png',
+});
+---
+
+<link rel="icon" type="image/png" sizes="64x64" href={favicon.src} />
+<link rel="apple-touch-icon" href={touchIcon.src} />
+{(['light', 'dark'] as const).map((scheme) => (
+  <meta
+    name="theme-color"
+    media={`(prefers-color-scheme: ${scheme})`}
+    content={tint[scheme]}
+    data-light={tint.light}
+    data-dark={tint.dark}
+  />
+))}
+<script is:inline>
+  document.documentElement.classList.add('has-js');
+  try {
+    const theme = localStorage.getItem('theme_override');
+    if (theme === 'dark' || theme === 'light') {
+      document.documentElement.dataset.theme = theme;
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+        meta.content = meta.dataset[theme] ?? meta.content;
+    }
+  } catch {}
+</script>

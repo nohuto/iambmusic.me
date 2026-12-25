@@ -39,8 +39,7 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --rail-size: 14.5rem;
-  --rail-width: var(--rail-size);
+  --rail-width: 14.5rem;
   --header-height: 3.5rem;
   --intro-gap: 2rem;
   --dock-height: 4.5rem;
@@ -55,10 +54,6 @@
 
   --legend-tracking: 0.14em;
   --shadow-plate: 0 1px 2px light-dark(rgb(16 18 20 / 0.08), rgb(0 0 0 / 0.6));
-
-  --scrollbar-track: var(--panel-recess);
-  --scrollbar-thumb: var(--screw);
-  --scrollbar-thumb-hover: var(--ink);
 
   --layer-header: 4;
   --layer-rail: 5;

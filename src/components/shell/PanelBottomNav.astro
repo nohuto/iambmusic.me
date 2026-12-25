@@ -2,14 +2,14 @@
 import type {
   Language,
   PageId,
-  ProfileId,
+  Profile,
   UiDictionary,
 } from '../../data/types.ts';
 import PanelNav from './PanelNav.astro';
 
 interface Props {
   lang: Language;
-  profile: ProfileId;
+  profile: Profile;
   page: PageId;
   ui: UiDictionary;
 }

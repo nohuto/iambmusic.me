@@ -74,13 +74,11 @@ export const en: UiDictionary = {
     mute: 'Mute',
     unmute: 'Unmute',
     error: 'This track cannot be played.',
-    shuffleOn: 'Turn shuffle on',
-    shuffleOff: 'Turn shuffle off',
+    shuffle: 'Shuffle',
     repeatOff: 'Repeat off',
     repeatAll: 'Repeat all',
     repeatOne: 'Repeat one',
-    expandArt: 'Expand artwork',
-    collapseArt: 'Collapse artwork',
+    art: 'Large artwork',
   },
   video: {
     close: 'Close video',
@@ -89,7 +87,6 @@ export const en: UiDictionary = {
     dialogLabel: 'Video player',
     unavailable: 'This video cannot be played here.',
     empty: 'No videos are available right now.',
-    emptySocial: 'No posts are available right now.',
     updated: 'Last updated',
   },
   switches: {
@@ -101,12 +98,8 @@ export const en: UiDictionary = {
   },
   shell: {
     groupMenu: 'Menu',
-    expandSources: 'Show sources',
-    collapseSources: 'Hide sources',
+    sources: 'Sources',
     collapseRail: 'Collapse sidebar',
     expandRail: 'Expand sidebar',
-  },
-  notices: {
-    provisionalContent: 'This text is provisional and will be extended.',
   },
 };

@@ -1,18 +1,12 @@
 {
   "iamb": {
-    "youtube": {
-      "handle": "@iamb-synthmusic7820",
-      "channelId": "UCVV-a7quRaRVbh6bfrUVx4A"
-    },
+    "youtube": "UCVV-a7quRaRVbh6bfrUVx4A",
     "soundcloud": "https://soundcloud.com/iamb-synthmusic",
     "instagram": "iamb.synthmusic",
     "tiktok": "iamb.synthmusic"
   },
   "aimb": {
-    "youtube": {
-      "handle": "@AiMB-Project",
-      "channelId": "UCl9bat52GLW_v7wIytZMzFQ"
-    },
+    "youtube": "UCl9bat52GLW_v7wIytZMzFQ",
     "soundcloud": "https://soundcloud.com/aimb-project"
   }
 }

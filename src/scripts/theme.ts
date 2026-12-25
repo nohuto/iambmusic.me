@@ -10,11 +10,9 @@ const activeTheme = (): Theme => {
   return theme === 'dark' || theme === 'light' ? theme : systemTheme();
 };
 
-let saved = true;
-
 function restoreOverride(): void {
   document.documentElement.classList.add('has-js');
-  const stored = saved ? storageGet('theme_override') : undefined;
+  const stored = storageGet('theme_override');
   const theme =
     stored === undefined ? document.documentElement.dataset.theme : stored;
   if (theme === 'dark' || theme === 'light')
@@ -58,9 +56,8 @@ document.addEventListener('click', (event) => {
   const override = next === systemTheme() ? null : next;
   if (override) document.documentElement.dataset.theme = override;
   else delete document.documentElement.dataset.theme;
-  saved = override
-    ? storageSet('theme_override', override)
-    : storageRemove('theme_override');
+  if (override) storageSet('theme_override', override);
+  else storageRemove('theme_override');
   syncControls();
 });
 
@@ -77,5 +74,4 @@ document.addEventListener('astro:before-swap', (event) => {
   else delete incoming.documentElement.dataset.theme;
 });
 document.addEventListener('astro:after-swap', restoreOverride);
-document.addEventListener('astro:page-load', syncControls);
 restoreOverride();

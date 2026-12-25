@@ -53,12 +53,7 @@ export function readSession(
   }
 }
 
-export function writeSession(
-  key: string,
-  session: Omit<PlayerSession, 'sequence'> & {
-    readonly sequence: string[] | undefined;
-  },
-): void {
+export function writeSession(key: string, session: PlayerSession): void {
   try {
     sessionStorage.setItem(key, JSON.stringify(session));
   } catch {}

@@ -1,11 +1,7 @@
+import { profiles } from '../data/profiles/index.ts';
 import type { Language, PageId, ProfileId } from '../data/types.ts';
 import { languages, profileIds } from '../data/types.ts';
 import { languageTags } from '../i18n/index.ts';
-
-interface RouteTarget {
-  readonly lang: Language;
-  readonly profile: ProfileId;
-}
 
 const defaultLanguage: Language = 'de';
 
@@ -19,15 +15,13 @@ export function routePath(
     : `/${lang}/${profile}/${page}/`;
 }
 
-const routeTargets: readonly RouteTarget[] = languages.flatMap((lang) =>
-  profileIds.map((profile) => ({ lang, profile })),
-);
-
 export function profileStaticPaths() {
-  return routeTargets.map(({ lang, profile }) => ({
-    params: { lang, profile },
-    props: { lang, profile },
-  }));
+  return languages.flatMap((lang) =>
+    profileIds.map((id) => ({
+      params: { lang, profile: id },
+      props: { lang, profile: profiles[id] },
+    })),
+  );
 }
 
 export function alternateLinks(profile: ProfileId, page: PageId) {
