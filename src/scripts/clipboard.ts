@@ -38,11 +38,12 @@ function fillEmail(): void {
   if (email) email.textContent = emailAddress();
 }
 
-document.addEventListener('click', async (event) => {
+document.addEventListener('click', (event) => {
   const source = eventElement(event)?.closest<HTMLElement>('[data-email]');
   if (!source) return;
-  const copied = await copyText(emailAddress());
-  showToast(copied ? source.dataset['toast'] : source.dataset['failed']);
+  void copyText(emailAddress()).then((copied) =>
+    showToast(source.dataset[copied ? 'toast' : 'failed']),
+  );
 });
 
 fillEmail();

@@ -13,6 +13,15 @@ export default defineConfig(
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },
   {
+    files: ['src/**/*.ts'],
+    ignores: ['**/*.astro/**'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+    },
+  },
+  {
     files: ['**/*.mjs'],
     languageOptions: { globals: globals.nodeBuiltin },
   },
