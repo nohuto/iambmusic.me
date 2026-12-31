@@ -1,10 +1,21 @@
 {
   "profile": "aimb",
   "refreshedAt": {
-    "youtube": "2026-12-25T11:37:50.862Z",
+    "youtube": "2026-12-31T12:27:02.990Z",
     "soundcloud": "2026-12-24T11:39:33.324Z"
   },
   "items": [
+    {
+      "id": "youtube:jMeY1khvxSo",
+      "source": "youtube",
+      "url": "https://www.youtube.com/watch?v=jMeY1khvxSo",
+      "title": "Digital Emotions - Release on all Platforms",
+      "publishedAt": "2026-12-30T20:55:53.000Z",
+      "durationSeconds": 44,
+      "thumbnail": "https://i.ytimg.com/vi/jMeY1khvxSo/mqdefault.jpg",
+      "videoId": "jMeY1khvxSo",
+      "playback": "youtube-embed"
+    },
     {
       "id": "youtube:sjwbUa-lStY",
       "source": "youtube",
